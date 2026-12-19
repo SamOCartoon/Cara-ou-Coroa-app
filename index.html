@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cara ou Coroa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cara ou Coroa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Jogo simples de cara ou coroa para celular. Comece com uma moeda de ferro enferrujado, junte moedas acertando, compre moedas de prata, ouro e platina que valem mais, e use Banco, Agiota e empréstimos a amigos. Tem sequências de acertos com bônus e salva o progresso no aparelho.">
+<style>
+:root{--body:#071a12;--g1:#18503b;--g2:#0e2f23;--g3:#0a241a;--sheet:#0f3226;--tab:#18503b;--toast:rgba(7,26,18,.96);--a1:#ffe08a;--a2:#f2c14e;--a3:#c9961e;--ash:#8a6508;--aink:#2b1d00;--bg:#0e2f23;--bg2:#123b2c;--card:rgba(0,0,0,.25);--line:rgba(255,255,255,.12);--ink:#f6f0e2;--mut:#a8c4b6;--gold:#f2c14e;--good:#5ee08a;--bad:#ff6b6b;--warn:#ffb340;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--body);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb));background:radial-gradient(ellipse at 50% 40%,var(--g1),var(--g2) 55%,var(--g3));transition:background .4s}
+
+/* temas */
+:root[data-tema=ferro]{--body:#140b06;--g1:#5c3a24;--g2:#3a2416;--g3:#22140b;--sheet:#2e1c12;--tab:#5c3a24;--toast:rgba(20,11,6,.96);--gold:#e8a062;--a1:#f6c79c;--a2:#d9864a;--a3:#a85a24;--ash:#6a3210;--aink:#2a1206;--mut:#c9b29e;--card:rgba(0,0,0,.28)}
+:root[data-tema=prata]{--body:#0c0f12;--g1:#424d58;--g2:#262d34;--g3:#161b20;--sheet:#222a31;--tab:#424d58;--toast:rgba(12,15,18,.96);--gold:#e4eaef;--a1:#ffffff;--a2:#cfd6dc;--a3:#8b959e;--ash:#535c64;--aink:#1b2126;--mut:#a9b3bc}
+:root[data-tema=ouro]{--body:#12050a;--g1:#5a2030;--g2:#33121b;--g3:#1e0a10;--sheet:#2d1119;--tab:#5a2030;--toast:rgba(18,5,10,.96);--gold:#f5c95a;--mut:#d4aab3}
+:root[data-tema=plat]{--body:#05111c;--g1:#22547a;--g2:#123250;--g3:#0a1f33;--sheet:#11304a;--tab:#22547a;--toast:rgba(5,17,28,.96);--gold:#cfe6fb;--a1:#ffffff;--a2:#bcd8f2;--a3:#7fa8d0;--ash:#3f6890;--aink:#0d2236;--mut:#a3c0d8}
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tm{border:2px solid var(--line);border-radius:16px;overflow:hidden;text-align:start;background:rgba(0,0,0,.2)}
+.tm[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tm .pv{height:84px;position:relative;display:grid;place-items:center}
+.tm .pv i{width:40px;height:40px;border-radius:50%}
+.tm .pv u{position:absolute;left:10px;right:10px;bottom:8px;height:12px;border-radius:99px}
+.tm b{display:block;padding:8px 10px 2px;font-size:14.5px}
+.tm small{display:block;padding:0 10px 9px;color:var(--mut);font-size:12px}
+.tm .ok{position:absolute;top:6px;right:8px;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff}
+/* topo */
+.top{display:flex;align-items:center;gap:6px}
+.wallet{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.wallet .ic{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff2b0,#f2c14e 45%,#b8860f);box-shadow:inset 0 0 0 3px #c99a1e;flex:none}
+.wallet small{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.wallet b{display:block;font-size:24px;font-weight:900;color:var(--gold);line-height:1.05}
+.ib{width:42px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.debts{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
+.debt{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.debt.w{color:var(--warn);border-color:rgba(255,179,64,.5)}
+.debt.b{color:#fff;background:rgba(200,40,40,.6);border-color:var(--bad);animation:pulse 1s infinite}
+.debt.g{color:var(--good);border-color:rgba(94,224,138,.4)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(255,107,107,.4)}}
+
+/* moedas */
+.coins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ck{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative}
+.ck .mc{width:34px;height:34px;border-radius:50%}
+.ck b{font-size:12px;font-weight:900;line-height:1.1}
+.ck small{font-size:11px;color:var(--mut);font-weight:700;line-height:1.15}
+.ck.on{border-color:var(--gold);background:rgba(242,193,78,.12)}
+.ck.lock .mc{filter:grayscale(1) brightness(.55)}
+.ck.lock small{color:var(--gold)}
+.ck .lk{position:absolute;top:5px;right:6px;width:14px;height:14px;opacity:.8}
+
+/* arena */
+.arena{position:relative;flex:1;min-height:150px;perspective:900px}
+.floor{position:absolute;left:50%;bottom:12%;width:min(68%,280px);aspect-ratio:3/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.3),transparent 70%)}
+.cw{position:absolute;left:50%;bottom:18%;width:var(--cs);height:var(--cs);margin-left:calc(var(--cs) / -2);transform-origin:50% 100%;--cs:120px}
+.coin{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.face.back{transform:rotateX(180deg)}
+.face::before{content:"";position:absolute;inset:7%;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.face::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,rgba(255,255,255,.5),transparent 40%,transparent 60%,rgba(0,0,0,.25))}
+.face svg{width:50%;height:50%;position:relative;z-index:1}
+.face span{position:absolute;bottom:13%;font-size:calc(var(--cs)*.09);font-weight:900;letter-spacing:.12em;z-index:1}
+.shadow{position:absolute;left:50%;bottom:calc(18% - 9px);width:110px;height:16px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%)}
+.m-ferro{background:radial-gradient(circle at 30% 30%,#b9a99a,#7d6a5a 45%,#4a3a2e);box-shadow:inset 0 0 0 5px #5e4a3a,inset 0 0 16px #2a1a10}
+.m-ferro svg,.m-ferro span{color:#2e2218}
+.m-ferro .rs{position:absolute;border-radius:50%;background:radial-gradient(circle,#b0622a,#8a4a1e 55%,transparent 72%)}
+.m-prata{background:radial-gradient(circle at 30% 30%,#ffffff,#cfd6dc 40%,#8b959e);box-shadow:inset 0 0 0 5px #a3adb6,inset 0 0 16px #5d666e}
+.m-prata svg,.m-prata span{color:#4a535b}
+.m-ouro{background:radial-gradient(circle at 30% 30%,#fff2b0,#f2c14e 40%,#b8860f);box-shadow:inset 0 0 0 5px #c99a1e,inset 0 0 16px #7a5600}
+.m-ouro svg,.m-ouro span{color:#7a5200}
+.m-plat{background:radial-gradient(circle at 30% 30%,#ffffff,#dbe7f3 40%,#8fa8c4);box-shadow:inset 0 0 0 5px #a9bdd3,inset 0 0 18px #5b7aa0}
+.m-plat svg,.m-plat span{color:#33557d}
+.res{position:absolute;left:0;right:0;top:4%;text-align:center;font-weight:900;font-size:clamp(21px,6vw,28px);text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none;z-index:2}
+.res.on{opacity:1;transform:none}
+.res small{display:block;font-size:14px;color:var(--ink);font-weight:700;opacity:.85}
+.res.win{color:var(--good)}.res.lose{color:var(--bad)}.res.bonus{color:var(--gold)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+/* progresso */
+.prog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:grid;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.pl>span{flex:none;width:112px;white-space:nowrap}
+.dots{display:flex;gap:5px;flex:1}
+.dots i{flex:1;height:10px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);transition:background .2s}
+.dots i.on{background:var(--gold);border-color:transparent}
+.dots.f i.on{background:#c98a4a}
+.pl em{font-style:normal;color:var(--gold);flex:none;width:44px;text-align:right}
+
+/* jogar */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{min-height:50px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:16px;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:8px}
+.pk svg{width:22px;height:22px}
+.pk[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(242,193,78,.14)}
+.go{min-height:62px;border-radius:18px;font-weight:900;font-size:21px;letter-spacing:.06em;color:var(--aink);background:linear-gradient(180deg,var(--a1),var(--a2) 55%,var(--a3));box-shadow:0 5px 0 var(--ash);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.go small{font-size:12.5px;font-weight:800;letter-spacing:0;opacity:.8}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--ash)}
+.go:disabled{filter:grayscale(.6) brightness(.75)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ac{min-height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px;position:relative}
+.ac svg{width:20px;height:20px}
+.ac .dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.ac .dot.b{background:var(--bad)}
+
+/* janelas */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:480px;max-height:86%;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + var(--sb));transform:translateY(24px);transition:transform .2s}
+.ov.on .sheet{transform:none}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh h2{font-size:22px;font-weight:900;color:var(--gold)}
+.x{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);font-size:24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.box h3{font-size:16px;font-weight:900;margin-bottom:4px}
+.box p{color:var(--mut);font-size:14px;margin-bottom:6px}
+.big{display:flex;align-items:center;justify-content:space-around;text-align:center;margin:8px 0}
+.big div small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.big div b{font-size:26px;font-weight:900}
+.big .arr{font-size:22px;color:var(--mut)}
+.btn{min-height:50px;width:100%;border-radius:14px;font-weight:900;font-size:16px;background:var(--a2);color:var(--aink);margin-top:6px}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:#d84343;color:#fff}
+.btn:disabled{opacity:.4}
+.warn{background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.45);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0}
+.friend{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#162;flex:none;font-size:18px}
+.tag{display:inline-block;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.ok{background:rgba(94,224,138,.2);color:var(--good)}.tag.no{background:rgba(255,107,107,.2);color:#ff9d9d}
+.m-sorte{background:conic-gradient(from 0deg,#fff6c8,#f2c14e,#ffe08a,#c9961e,#fff6c8,#f2c14e,#fff6c8);box-shadow:inset 0 0 0 5px #fff2b0,0 0 30px rgba(242,193,78,.8),inset 0 0 18px #a07000}
+.m-sorte svg,.m-sorte span{color:#6b4500}
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,.25);padding:4px;border-radius:12px}
+.tab{flex:1;min-height:42px;border-radius:9px;font-weight:800;color:var(--mut)}
+.tab[aria-selected=true]{background:var(--tab);color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.plan{border:2px solid var(--line);background:rgba(0,0,0,.2);border-radius:12px;padding:8px 4px;text-align:center}
+.plan b{display:block;font-size:20px;color:var(--good)}.plan small{color:var(--mut);font-size:12px;font-weight:700}
+.plan[aria-pressed=true]{border-color:var(--gold);background:rgba(242,193,78,.12)}
+.step{display:flex;align-items:center;gap:8px;margin:6px 0}
+.step button{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);font-size:22px;font-weight:900}
+.step output{flex:1;text-align:center;font-size:26px;font-weight:900;color:var(--gold)}
+.step .all{width:auto;padding:0 12px;font-size:14px}
+.lucky{background:linear-gradient(135deg,rgba(242,193,78,.28),rgba(201,150,30,.12));border:2px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(242,193,78,.5)}}
+.lucky h3{color:var(--gold);font-size:18px}
+.pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pk2 button{min-height:52px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid var(--gold);font-weight:900;font-size:16px;color:var(--gold)}
+.debt.l{color:var(--aink);background:var(--gold);border-color:var(--gold);animation:glow 1.4s infinite}
+.helper{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:1px solid rgba(201,138,74,.55);border-radius:14px;padding:7px 10px;text-align:start;width:100%}
+.helper[hidden]{display:none}
+.helper .hc{width:34px;height:34px;border-radius:50%;flex:none;position:relative}
+.helper .hc.fl{animation:hflip .5s ease-out}
+@keyframes hflip{0%{transform:rotateX(0) translateY(0)}50%{transform:rotateX(540deg) translateY(-8px)}100%{transform:rotateX(720deg) translateY(0)}}
+.helper .hi{flex:1;min-width:0}
+.helper b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.helper small{display:block;font-size:11.5px;color:var(--mut);font-weight:700}
+.helper .md{display:flex;gap:3px;margin-top:3px}.helper .md i{width:14px;height:6px;border-radius:99px;background:rgba(0,0,0,.4)}
+.helper .md i.on{background:#c98a4a}.helper .md i.s{background:var(--gold)}.helper .md em{width:6px}
+.helper .earn{font-weight:900;color:var(--gold);font-size:15px;flex:none;text-align:right}
+.helper .earn small{color:var(--mut);font-size:11px}
+.helper .last{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
+.helper .last.w{background:var(--good)}.helper .last.l{background:var(--bad)}
+.wallet b.up{animation:up .5s}
+@keyframes up{40%{transform:scale(1.15);color:#fff}}
+.achpop{position:fixed;left:50%;top:calc(10px + var(--st));z-index:40;width:min(92%,400px);transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#f2c14e 55%,#c9961e);color:#2b1d00;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.35) inset;pointer-events:none}
+.achpop.on{transform:translate(-50%,0)}
+.achpop .ai{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
+.achpop .ai svg{width:30px;height:30px}
+.achpop small{display:block;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.achpop b{display:block;font-size:17px;font-weight:900;line-height:1.15}
+.achpop em{display:block;font-style:normal;font-size:13px;font-weight:700}
+.ach{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.ach .ai{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.06);color:var(--mut)}
+.ach .ai svg{width:26px;height:26px}
+.ach.on{border-color:rgba(242,193,78,.6)}.ach.on .ai{background:linear-gradient(180deg,#ffe08a,#c9961e);color:#2b1d00}
+.ach>div{flex:1;min-width:0}.ach b{display:block;font-size:15px}.ach small{display:block;color:var(--mut);font-size:12.5px}
+.ach .pb{height:6px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}.ach .pb i{display:block;height:100%;background:var(--gold)}
+.ach .rw{font-size:12px;font-weight:900;color:var(--good);flex:none}
+.clover{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid rgba(63,191,106,.45);border-radius:16px;padding:12px;margin-bottom:12px}
+.clover svg{width:92px;height:92px;flex:none}
+.clover b{font-size:30px;font-weight:900;color:#5ee08a;display:block;line-height:1}
+.clover small{color:var(--mut);font-size:13px;display:block}
+.wallet .lk{display:inline-flex;align-items:center;gap:3px;color:#5ee08a;font-weight:900}
+.wallet .lk svg{width:13px;height:13px}
+.ib .badge{position:absolute;top:-5px;right:-5px;background:var(--a2);color:var(--aink);font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px}
+.ib{position:relative}
+.offer{background:linear-gradient(135deg,rgba(255,107,107,.18),rgba(242,193,78,.14));border:2px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px}
+.offer h3{color:var(--gold);font-size:18px}
+.offer .fine{font-size:10.5px;color:#8fa79b;margin-top:6px;line-height:1.3;font-style:italic}
+.res.luck{color:#5ee08a}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.rates button{min-height:46px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid var(--line);font-weight:900;font-size:15px}
+.rates button small{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
+.rates button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.06)}
+.intro{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.intro[hidden]{display:none}
+.ibox{width:100%;max-width:420px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:92%;overflow-y:auto}
+.ibox .art{height:96px;display:grid;place-items:center;margin-bottom:6px}
+.ibox .art svg{width:84px;height:84px}
+.ibox .art .mc2{width:70px;height:70px;border-radius:50%}
+.ibox small.st{display:block;text-align:center;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.ibox h2{text-align:center;font-size:23px;font-weight:900;color:var(--gold);margin:2px 0 8px}
+.ibox ul{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:7px}
+.ibox li{display:flex;gap:9px;font-size:14.5px;line-height:1.35}
+.ibox li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px}
+.idots{display:flex;justify-content:center;gap:6px;margin:4px 0 12px}
+.idots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:width .2s}
+.idots i.on{width:22px;background:var(--gold)}
+.inav{display:flex;gap:8px}.inav .btn{margin:0}
+.iskip{display:block;margin:10px auto 0;color:var(--mut);font-size:13.5px;font-weight:700;min-height:36px;padding:0 12px}
+.rules h3{color:var(--gold);font-size:15px;margin:12px 0 4px}.rules p,.rules li{font-size:14px;color:#dbe8e0}.rules ul{padding-left:18px}.rules li{margin:3px 0}
+
+.toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translateX(-50%);width:min(92%,420px);z-index:30;background:var(--toast);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .3s both;pointer-events:none}
+.toast b{display:block;font-size:14.5px}.toast small{color:var(--mut);font-size:13px}
+.toast.good{border-color:var(--good)}.toast.bad{border-color:var(--bad)}.toast.gold{border-color:var(--gold)}
+.toast.out{animation:tout .25s both}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tout{to{opacity:0;transform:translate(-50%,-10px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-height:680px){.go{min-height:54px;font-size:19px}.pk{min-height:44px}.ac{min-height:46px}.ck .mc{width:28px;height:28px}.prog{padding:6px 10px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="top">
+  <div class="wallet"><span class="ic"></span><div><small>Moedas<span id="luckTxt"></span></small><b class="num" id="saldo">0</b></div></div>
+  <button class="ib" id="bAch" aria-label="Conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9 17h6"/></svg><span class="badge" id="achBadge">0</span></button>
+  <button class="ib" id="bTema" aria-label="Cores do jogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.7-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg></button>
+  <button class="ib" id="bSnd" aria-label="Som ligado"><svg id="sndIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
+  <button class="ib" id="bHelp" aria-label="Como jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
+ </div>
+ <div class="debts" id="debts"></div>
+ <button class="helper" id="helper" hidden aria-label="Ajudante jogando a moeda de ferro"></button>
+ <div class="coins" id="coins" role="group" aria-label="Escolha a moeda"></div>
+ <section class="arena" id="arena" aria-label="Arena">
+  <div class="floor"></div>
+  <div class="res" id="res" aria-live="polite"></div>
+  <div class="shadow" id="sh"></div>
+  <div class="cw" id="cw"><div class="coin" id="coin"></div></div>
+  <canvas id="fx"></canvas>
+ </section>
+ <div class="prog" id="prog"></div>
+ <div class="pick" role="group" aria-label="Sua aposta">
+  <button class="pk" id="pCara" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="9.3" cy="10.5" r=".9" fill="currentColor"/><circle cx="14.7" cy="10.5" r=".9" fill="currentColor"/><path d="M8.8 14.2q3.2 2.6 6.4 0" stroke-linecap="round"/></svg>CARA</button>
+  <button class="pk" id="pCoroa" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 17l-1-9 5 4 4-6 4 6 5-4-1 9z"/><path d="M4 20h16"/></svg>COROA</button>
+ </div>
+ <button class="go" id="go">JOGAR<small id="goSub"></small></button>
+ <div class="acts">
+  <button class="ac" id="bBank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>Banco</button>
+  <button class="ac" id="bAg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a5 5 0 0 0-5 5v2h10V8a5 5 0 0 0-5-5z"/><path d="M5 10h14l-1 4H6zM8 14l-1 7M16 14l1 7"/></svg>Agiota</button>
+  <button class="ac" id="bFr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/></svg>Amigos</button>
+ </div>
+</div>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="iT"><div class="ibox" id="ibox"></div></div>
+<div class="achpop" id="achpop" aria-live="polite"></div>
+<div class="ov" id="ov" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Fechar">×</button></div><div id="shB"></div></div></div>
+
+<script>
+"use strict";
+/* ============ CONFIGURAÇÃO ============ */
+const COINS=[
+ {id:'ferro',n:'Ferro enferrujado',short:'Ferro',cls:'m-ferro',price:0,val:0,seq:4,bonus:1,snd:600},
+ {id:'prata',n:'Prata',short:'Prata',cls:'m-prata',price:15,val:1,seq:5,bonus:2,snd:2400},
+ {id:'ouro',n:'Ouro',short:'Ouro',cls:'m-ouro',price:50,val:5,seq:5,bonus:10,snd:1800},
+ {id:'plat',n:'Platina',short:'Platina',cls:'m-plat',price:100,val:15,seq:5,bonus:50,snd:2900}];
+const BANK={take:10,back:12,term:10,fine:1};
+const AG={take:25,back:40,term:6};
+const DEP={plans:[{n:'Curto',t:10,r:.10},{n:'Médio',t:20,r:.25},{n:'Longo',t:35,r:.50}],fee:.20,min:5,luck:.03,luckLife:3};
+const FR={every:8,expire:4};
+const HELP={cost:7,flips:100,ms:1500};
+const OFR={max:5,term:6,cd:3,rates:[{r:.2,acc:.85,trust:.9},{r:.4,acc:.65,trust:.8},{r:.6,acc:.45,trust:.68},{r:1,acc:.25,trust:.55}]};
+const ACHS=[
+ {id:'hot',cat:1,n:'Mão Quente',d:'Acerte 12 vezes seguidas',goal:12,val:()=>MT.bestHot},
+ {id:'boss',cat:3,n:'Patrão',d:'Contrate um ajudante 12 vezes',goal:12,val:()=>MT.hires},
+ {id:'agfreg',cat:2,n:'Freguês do Agiota',d:'Pague o Agiota 12 vezes',goal:12,val:()=>MT.agPaid},
+ {id:'clean',cat:2,n:'Nome Limpo',d:'Pague 12 empréstimos do Banco',goal:12,val:()=>MT.bankPaid},
+ {id:'lprata',cat:1,n:'Folha de Prata',d:'Desbloqueie a moeda de Prata',leaf:2,col:'#d9dfe4'},
+ {id:'louro',cat:1,n:'Folha de Ouro',d:'Desbloqueie a moeda de Ouro',leaf:3,col:'#f2c14e'},
+ {id:'lplat',cat:1,n:'Folha de Platina',d:'Desbloqueie a moeda de Platina',leaf:5,col:'#bcd2ea'},
+ {id:'trevo',cat:1,n:'Trevo de 4 Folhas',d:'Junte as 3 folhas das moedas',leaf:5,col:'#3fbf6a'},
+ {id:'ferro25',cat:1,n:'Ferrugem Raiz',d:'Complete a barra do Ferro 25 vezes',goal:25,val:()=>MT.c.ferroBars||0},
+ {id:'platmao',cat:1,n:'Mão de Platina',d:'Acerte 5 seguidas com a Platina',goal:1,val:()=>MT.c.platBonus||0},
+ {id:'bolso',cat:1,n:'Trevo de Bolso',d:'A sorte virar a moeda para você 10 vezes',goal:10,val:()=>MT.c.luckSaves||0},
+ {id:'cheio',cat:1,n:'Cofre Cheio',d:'Tenha 500 moedas de uma vez',goal:500,val:()=>MT.c.bestSaldo||0},
+ {id:'invest',cat:2,n:'Investidor',d:'Receba um depósito com juros',goal:1,val:()=>MT.c.deps||0},
+ {id:'monge',cat:2,n:'Paciência de Monge',d:'Complete um depósito Longo',goal:1,val:()=>MT.c.depLongo||0},
+ {id:'sortudo',cat:2,n:'Sortudo do Banco',d:'Vença a rodada “Estou com sorte”',goal:1,val:()=>MT.c.luckWin||0},
+ {id:'esperto',cat:2,n:'Esperto',d:'Recuse 3 propostas do Agiota',goal:3,val:()=>MT.c.agRefuse||0},
+ {id:'miuda',cat:2,n:'Caí na Letra Miúda',d:'Seja pego por uma letra miúda do Agiota',goal:1,val:()=>MT.c.fineHit||0},
+ {id:'levou',cat:2,n:'Levaram Minha Moeda',d:'Tenha uma moeda confiscada pelo Agiota',goal:1,val:()=>MT.c.confisc||0},
+ {id:'banqueiro',cat:3,n:'Banqueiro da Turma',d:'Receba 10 empréstimos pagos por amigos',goal:10,val:()=>MT.c.frPaid||0},
+ {id:'mole',cat:3,n:'Coração Mole',d:'Leve 5 calotes',goal:5,val:()=>MT.c.calotes||0},
+ {id:'bairro',cat:3,n:'Agiota do Bairro',d:'Empreste a 100% e receba de volta',goal:1,val:()=>MT.c.p100||0},
+ {id:'dupla',cat:3,n:'Dupla Imbatível',d:'O ajudante ganhar 20 ou mais num contrato',goal:1,val:()=>MT.c.helperBig||0},
+ {id:'maratona',cat:4,n:'Maratonista',d:'Faça 500 jogadas',goal:500,val:()=>MT.c.throws||0}];
+const CATS=['','Moedas e sorte','Banco e Agiota','Amigos e ajudante','Jogadas'];
+const cnt=(k,n=1)=>{MT.c[k]=(MT.c[k]||0)+n};
+const LEAF_OF={prata:'lprata',ouro:'louro',plat:'lplat'};
+const AGO=[
+ {k:'dobra',t:'Juro camarada',take:30,back:33,term:8,fine:'Letra miúda: se você atrasar uma única jogada, a dívida dobra e ele espera só mais 3 jogadas.'},
+ {k:'visita',t:'Quase de graça',take:20,back:20,term:6,fine:'Letra miúda: taxa de visita — a dívida sobe 2 a cada jogada sua até o prazo.'},
+ {k:'surpresa',t:'Prazo de amigo',take:40,back:44,term:12,fine:'Letra miúda: o prazo é “até 12 jogadas”. Ele pode aparecer antes, quando quiser.'}];
+const TEMAS=[
+ {id:'verde',n:'Mesa Verde',d:'O clássico de cassino',g:['#18503b','#0e2f23','#0a241a'],a:'#f2c14e',coin:'m-ouro',meta:'#123b2c'},
+ {id:'ferro',n:'Ferrugem',d:'Inspirado na moeda de ferro',g:['#5c3a24','#3a2416','#22140b'],a:'#d9864a',coin:'m-ferro',meta:'#3a2416'},
+ {id:'prata',n:'Prata Lunar',d:'Inspirado na moeda de prata',g:['#424d58','#262d34','#161b20'],a:'#cfd6dc',coin:'m-prata',meta:'#262d34'},
+ {id:'ouro',n:'Ouro Real',d:'Inspirado na moeda de ouro',g:['#5a2030','#33121b','#1e0a10'],a:'#f2c14e',coin:'m-ouro',meta:'#33121b'},
+ {id:'plat',n:'Platina Glacial',d:'Inspirado na moeda de platina',g:['#22547a','#123250','#0a1f33'],a:'#bcd8f2',coin:'m-plat',meta:'#123250'}];
+const MKEY='coc_simples_meta';
+let MT;try{MT=Object.assign({ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0},JSON.parse(localStorage.getItem(MKEY)||'{}'))}catch(e){MT={ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0}}
+MT.c=MT.c||{};
+const NAMES=['Zé','Dona Lurdes','Tonhão','Kátia','Biel','Seu Arlindo','Juninho','Dona Neide','Marquinho','Vó Cida'];
+const COLS=['#f2c14e','#5ee08a','#7fd3ec','#ff9d9d','#c9b5ff','#ffb340'];
+
+/* ============ ESTADO ============ */
+const $=s=>document.querySelector(s);
+const KEY='coc_simples_v1';
+const fresh=()=>({s:0,j:0,coin:0,owned:[true,false,false,false],pick:'cara',streak:0,ferro:0,bank:null,ag:null,req:null,friends:[],nextFr:FR.every,dep:null,luck:null,help:null,hot:0,agOffer:null,offerCd:0,mute:false,st:{t:0,h:0,best:0,bonus:0}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(MKEY,JSON.stringify(MT))}catch(e){}};
+const rnd=()=>{if(window.__testRnd)return window.__testRnd();try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ============ SOM E VIBRAÇÃO ============ */
+let AC=null;
+function tone(f,d=.15,type='sine',v=.15,delay=0,slide=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={
+ bounce:f=>tone(f*(.9+rnd()*.2),.12,'triangle',.08,0,.85),
+ win:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.13,i*.07)),
+ bonus:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.06)),
+ lose:()=>tone(300,.35,'sawtooth',.07,0,.5),
+ coin:()=>{tone(1900,.06,'square',.05);tone(2500,.09,'square',.05,.06)},
+ alarm:()=>{tone(880,.12,'square',.06);tone(660,.14,'square',.06,.16)},
+ click:()=>tone(1200,.03,'square',.03)};
+const buzz=p=>{try{if(!RM.matches&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+
+/* ============ AVISOS ============ */
+const TQ=[];let tOn=false;
+function toast(kind,title,sub){TQ.push([kind,title,sub]);if(!tOn)nextToast()}
+function nextToast(){const it=TQ.shift();if(!it){tOn=false;return}tOn=true;const t=document.createElement('div');t.className='toast '+it[0];t.style.top=($('#ov').classList.contains('on')?8:Math.max(8,$('#prog').getBoundingClientRect().top-2))+'px';t.innerHTML=`<b>${esc(it[1])}</b><small>${esc(it[2]||'')}</small>`;document.body.appendChild(t);
+ setTimeout(()=>{t.classList.add('out');setTimeout(()=>{t.remove();nextToast()},250)},TQ.length?1400:2200)}
+
+/* ============ DESENHO DA MOEDA ============ */
+const CARA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="9.2" cy="10.4" r="1" fill="currentColor"/><circle cx="14.8" cy="10.4" r="1" fill="currentColor"/><path d="M8.6 14.3q3.4 2.8 6.8 0" stroke-linecap="round"/></svg>';
+const COROA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 17l-1.2-9.5 5.2 4.2L12 5l4 6.7 5.2-4.2L20 17z"/><path d="M4 20h16"/></svg>';
+const rust='<i class="rs" style="width:26%;height:26%;left:12%;top:18%"></i><i class="rs" style="width:18%;height:18%;right:16%;bottom:20%"></i><i class="rs" style="width:12%;height:12%;right:28%;top:12%"></i>';
+function drawCoin(){const c=COINS[S.coin],r=c.id==='ferro'?rust:'';$('#coin').innerHTML=`<div class="face ${c.cls}">${r}${CARA}<span>CARA</span></div><div class="face back ${c.cls}">${r}${COROA}<span>COROA</span></div>`}
+function sizeCoin(){const a=$('#arena'),cs=Math.max(70,Math.min(124,a.clientWidth*.36,a.clientHeight*.55));$('#cw').style.setProperty('--cs',cs+'px')}
+
+function flip(face){return new Promise(res=>{const w=$('#cw'),c=$('#coin'),sh=$('#sh'),f=COINS[S.coin].snd;
+ if(RM.matches){c.style.transform=`rotateX(${face==='coroa'?180:0}deg)`;SND.bounce(f);setTimeout(res,150);return}
+ const H=Math.min($('#arena').clientHeight*.55,220),arcs=[{d:.72,h:H},{d:.3,h:H*.2},{d:.15,h:H*.06}],T=arcs.reduce((a,b)=>a+b.d,0),end=(5+ri(0,2))*360+(face==='coroa'?180:0);
+ let t0=null,hit=0;tone(500,.18,'sine',.04,0,2);
+ const step=now=>{if(t0===null)t0=now;const t=(now-t0)/1000;let acc=0,y=0,k=0;for(;k<arcs.length;k++){if(t<acc+arcs[k].d){const u=(t-acc)/arcs[k].d;y=4*arcs[k].h*u*(1-u);break}acc+=arcs[k].d}
+  if(k>hit&&k<=arcs.length){hit=k;SND.bounce(f);buzz(k===1?12:6)}
+  const p=Math.min(1,t/T),ang=end*(1-Math.pow(1-p,3)),since=t-arcs.slice(0,k).reduce((a,b)=>a+b.d,0);
+  let sx=1,sy=1;if(k>0&&k<arcs.length&&since<.07){const q=1-since/.07;sx=1+.14*q/k;sy=1-.14*q/k}
+  w.style.transform=`translateY(${-y}px) scale(${sx},${sy})`;c.style.transform=`rotateX(${ang}deg)`;const hn=Math.min(1,y/H);sh.style.transform=`scale(${1-hn*.5})`;sh.style.opacity=1-hn*.6;
+  if(t<T)requestAnimationFrame(step);else{w.style.transform='';c.style.transform=`rotateX(${face==='coroa'?180:0}deg)`;sh.style.transform='';sh.style.opacity=1;res()}};
+ requestAnimationFrame(step)})}
+
+function flipAgain(){return new Promise(res=>{const w=$('#cw'),t0=performance.now(),c=$('#coin'),base=c.style.transform;const st=now=>{const u=Math.min(1,(now-t0)/380);w.style.transform=`translateY(${-Math.sin(u*Math.PI)*28}px)`;c.style.transform=`${base} rotateX(${u*360}deg)`;if(u<1)requestAnimationFrame(st);else{w.style.transform='';c.style.transform=base;res()}};tone(700,.1,'triangle',.08);requestAnimationFrame(st)})}
+
+/* ============ PARTÍCULAS ============ */
+const FX={ps:[],run:false,
+ fit(){const cv=$('#fx'),r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return x},
+ burst(colors,n,power=1){if(RM.matches)return;this.fit();const cv=$('#fx'),a=cv.getBoundingClientRect(),b=$('#cw').getBoundingClientRect(),x=b.left-a.left+b.width/2,y=b.top-a.top+b.height/2;
+  for(let i=0;i<n;i++){const an=rnd()*Math.PI*2,v=(2+rnd()*5)*power;this.ps.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-2.5,l:1,d:.014+rnd()*.016,r:2+rnd()*3.5,c:colors[i%colors.length]})}
+  if(this.run)return;this.run=true;const ctx=this.fit();const loop=()=>{const w=cv.clientWidth,h=cv.clientHeight;ctx.clearRect(0,0,w,h);this.ps=this.ps.filter(p=>p.l>0);
+   for(const p of this.ps){p.vy+=.16;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+   ctx.globalAlpha=1;if(this.ps.length)requestAnimationFrame(loop);else{this.run=false;ctx.clearRect(0,0,w,h)}};requestAnimationFrame(loop)}};
+const COLS_FX={ferro:['#c98a4a','#b9a99a','#f2c14e'],prata:['#ffffff','#cfd6dc','#9aa4ad'],ouro:['#ffe08a','#f2c14e','#fff6c8'],plat:['#ffffff','#bcd2ea','#8fb0dc']};
+
+/* ============ REGRAS DO JOGO ============ */
+function play(face){
+ const c=COINS[S.coin],win=face===S.pick;let gain=0,msgs=[];S.st.t++;cnt('throws');
+ if(win){S.st.h++;S.streak++;S.st.best=Math.max(S.st.best,S.streak);gain=c.val;
+  if(c.id==='ferro'){S.ferro++;if(S.ferro>=4){S.ferro=0;gain+=1;cnt('ferroBars');msgs.push('Barra cheia: +1')}}
+  if(S.streak>=c.seq){S.streak=0;gain+=c.bonus;if(c.id==='plat')cnt('platBonus');S.st.bonus++;msgs.push(`${c.seq} seguidas: +${c.bonus}`)}
+  S.s+=gain}
+ else{S.streak=0;if(c.val>0)S.s=Math.max(0,S.s-c.val)}
+ S.hot=win?(S.hot||0)+1:0;if(S.hot>MT.bestHot)MT.bestHot=S.hot;
+ S.j++;tick();checkAch();return {win,gain,msgs,loss:win?0:c.val}}
+
+function tick(){
+ // Banco: depois do prazo, cobra sozinho quando você tiver saldo; cada jogada atrasada soma 1 de multa
+ const B=S.bank;if(B&&S.j>B.due){B.owe+=BANK.fine;B.late=true;if(S.s>=B.owe){S.s-=B.owe;MT.bankPaid++;toast('bad','O Banco cobrou o empréstimo',`Levou ${B.owe} moedas do seu saldo`);S.bank=null;SND.alarm()}}
+ // Agiota: no prazo, leva o que deve; sem dinheiro, leva sua melhor moeda
+ const A=S.ag;if(A&&A.kind==='visita'&&S.j<=A.due){A.owe+=2;if(!A.vc){A.vc=1;cnt('fineHit')}}
+ if(A&&A.secret!=null&&S.j>=A.secret&&S.j<=A.due){A.due=S.j-1;cnt('fineHit');toast('bad','Surpresa! O Agiota chegou antes','Era a letra miúda do “prazo de amigo”')}
+ if(A&&S.j>A.due&&A.kind==='dobra'&&!A.doubled&&S.s<A.owe){A.owe*=2;A.due=S.j+3;A.doubled=true;cnt('fineHit');SND.alarm();buzz([120,60,120]);toast('bad',`Letra miúda: a dívida dobrou para ${A.owe}!`,'Ele espera só mais 3 jogadas');shake()}
+ else if(A&&S.j>A.due){S.ag=null;SND.alarm();buzz([120,60,120]);
+  if(S.s>=A.owe){S.s-=A.owe;MT.agPaid++;toast('bad','O Agiota veio cobrar',`Levou ${A.owe} moedas do seu saldo`)}
+  else{let best=-1;for(let i=COINS.length-1;i>0;i--)if(S.owned[i]){best=i;break}
+   if(best>0){S.owned[best]=false;cnt('confisc');if(S.coin===best){S.coin=0;S.streak=0;drawCoin()}toast('bad',`O Agiota levou sua moeda de ${COINS[best].n}!`,'Para ter de novo, vai ter que comprar outra vez')}
+   else{const t=S.s;S.s=0;toast('bad','O Agiota limpou seu bolso',`Levou todas as suas ${t} moedas`)}helperGuard()}
+  shake()}
+ // Proposta rara do Agiota
+ if(S.agOffer&&S.j>=S.agOffer.exp){S.agOffer=null}
+ if(!S.ag&&!S.agOffer&&S.j>5&&rnd()<.025){const o=AGO[ri(0,AGO.length-1)];S.agOffer={k:o.k,exp:S.j+3};toast('gold','O Agiota tem uma proposta…','Parece uma ótima oferta. Toque em Agiota.');tone(330,.25,'triangle',.08);tone(392,.3,'triangle',.08,.15)}
+ // Depósito: vence e paga sozinho; às vezes surge a rodada da sorte
+ const D=S.dep;if(D){if(S.j>=D.due){const lucro=Math.round(D.amt*D.r);S.s+=D.amt+lucro;S.dep=null;cnt('deps');if(D.plan==='Longo')cnt('depLongo');S.luck=null;toast('good','Seu depósito rendeu!',`Recebeu ${D.amt+lucro} (${D.amt} + ${lucro} de juros)`);SND.bonus()}
+  else{if(S.luck&&S.j>=S.luck.exp){S.luck=null;toast('bad','A sorte passou…','A rodada da sorte do Banco expirou')}
+   if(!S.luck&&!D.lucky&&D.due-S.j>2&&rnd()<DEP.luck){S.luck={exp:S.j+DEP.luckLife};D.lucky='offer';toast('gold','Estou com sorte!','O Banco liberou uma rodada da sorte no seu depósito. Toque em Banco.');SND.bonus();buzz([30,40,30])}}}
+ // Amigos: quem venceu paga ou dá calote
+ for(const f of S.friends.slice()){if(S.j>=f.due){S.friends=S.friends.filter(x=>x!==f);if(rnd()<f.trust){S.s+=f.back;cnt('frPaid');if(f.r===1)cnt('p100');toast('good',`${f.name} pagou!`,`Devolveu ${f.back} moedas (lucro de ${f.back-f.amt})`);SND.coin()}else{cnt('calotes');toast('bad',`${f.name} deu calote`,`Sumiu com as suas ${f.amt} moedas`);SND.lose()}}}
+ // pedido de amigo
+ if(S.req&&S.j>=S.req.exp)S.req=null;
+ if(!S.req&&S.j>=S.nextFr&&S.friends.length<3){S.nextFr=S.j+FR.every;const good=rnd()<.6,amt=Math.max(3,Math.min(30,Math.round((S.s||5)*(.2+rnd()*.25))));
+  S.req={name:NAMES[ri(0,NAMES.length-1)],col:COLS[ri(0,COLS.length-1)],amt,back:Math.round(amt*(good?1.3:1.7)),term:ri(5,8),trust:good?.9:.55,good,exp:S.j+FR.expire};toast('gold',`${S.req.name} quer moedas emprestadas`,'Toque em Amigos para ver')}}
+
+/* ============ CONQUISTAS E TREVO DA SORTE ============ */
+const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9 17h6"/></svg>';
+const LEAFP='M0 0C-3-4-13-9-12-19C-11-26-3-27 0-21C3-27 11-26 12-19C13-9 3-4 0 0Z';
+function cloverSvg(){const ids=['lprata','louro','lplat','trevo'];return `<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="M0 2Q4 16 12 26" stroke="#3a8a52" stroke-width="3" fill="none" stroke-linecap="round"/>${ids.map((id,i)=>{const a=ACHS.find(x=>x.id===id),on=MT.ach[id];return `<path d="${LEAFP}" transform="rotate(${i*90})" fill="${on?a.col:'rgba(255,255,255,.07)'}" stroke="${on?'rgba(0,0,0,.25)':'rgba(255,255,255,.3)'}" stroke-width="1.2" ${on?'':'stroke-dasharray="3 2"'}/>`}).join('')}<circle r="3" fill="#2f7a45"/></svg>`}
+const myLuck=()=>S.help&&S.help.trevo?0:luckPct();
+const luckPct=()=>ACHS.reduce((t,a)=>t+(a.leaf&&MT.ach[a.id]?a.leaf:0),0);
+const PQ=[];let pOn=false;
+function grant(id){if(MT.ach[id])return;MT.ach[id]=Date.now();const a=ACHS.find(x=>x.id===id);PQ.push(a);if(!pOn)nextPop();save();
+ if(['lprata','louro','lplat'].every(x=>MT.ach[x]))grant('trevo')}
+function nextPop(){const a=PQ.shift();if(!a){pOn=false;return}pOn=true;const el=$('#achpop');
+ el.innerHTML=`<span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${a.col}" stroke="rgba(0,0,0,.3)"/></svg>`:TROPHY}</span><span><small>Conquista desbloqueada!</small><b>${esc(a.n)}</b><em>${a.leaf?`+${a.leaf}% de sorte · trevo com ${luckPct()}%`:esc(a.d)}</em></span>`;
+ [784,988,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.08));buzz([30,40,30,40,90]);
+ requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{el.classList.remove('on');setTimeout(nextPop,500)},3200);render()}
+function checkAch(){for(const a of ACHS)if(a.goal&&a.val()>=a.goal)grant(a.id)}
+function conquistas(){const n=ACHS.filter(a=>MT.ach[a.id]).length;
+ open('Conquistas',`<div class="clover">${cloverSvg()}<div><small>Trevo da Sorte</small><b>${luckPct()}%</b><small>Chance de a moeda quicar de novo e virar para o seu lado quando você ia errar. Cada moeda nova dá uma folha; com as 3, ganha a 4ª.</small></div></div><p style="color:var(--mut);font-size:13px;margin:0 0 8px">${n} de ${ACHS.length} conquistas · ficam guardadas mesmo se recomeçar o jogo</p>`+
+ [1,2,3,4].map(ci=>`<h3 style="font-size:14px;color:var(--gold);margin:12px 0 6px">${CATS[ci]} · ${ACHS.filter(a=>a.cat===ci&&MT.ach[a.id]).length}/${ACHS.filter(a=>a.cat===ci).length}</h3>`+ACHS.filter(a=>a.cat===ci).map(a=>{const on=MT.ach[a.id],v=a.goal?Math.min(a.goal,a.val()):0;return `<div class="ach ${on?'on':''}"><span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${on?a.col:'none'}" stroke="currentColor" stroke-width="2"/></svg>`:TROPHY}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}${on?' · '+new Date(on).toLocaleDateString('pt-BR'):''}</small>${a.goal&&!on?`<div class="pb"><i style="width:${v/a.goal*100}%"></i></div><small>${v}/${a.goal}</small>`:''}</div>${a.leaf?`<span class="rw">+${a.leaf}%</span>`:''}</div>`}).join('')).join(''),null,conquistas)}
+
+/* ============ CORES DO JOGO ============ */
+function aplicarTema(id){const t=TEMAS.find(x=>x.id===id)||TEMAS[0];if(t.id==='verde')document.documentElement.removeAttribute('data-tema');else document.documentElement.setAttribute('data-tema',t.id);document.querySelector('meta[name=theme-color]').setAttribute('content',t.meta)}
+function temas(){open('Cores do jogo',`<p style="color:var(--mut);font-size:13.5px;margin:0 0 10px">Escolha o visual da mesa. A escolha fica salva mesmo se recomeçar o jogo.</p><div class="temas">${TEMAS.map(t=>`<button class="tm" data-t="${t.id}" aria-pressed="${(MT.tema||'verde')===t.id}"><span class="pv" style="background:radial-gradient(ellipse at 50% 40%,${t.g[0]},${t.g[1]} 60%,${t.g[2]})"><i class="${t.coin}"></i><u style="background:linear-gradient(90deg,${t.a},${t.a}88)"></u>${(MT.tema||'verde')===t.id?'<span class="ok">Em uso</span>':''}</span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`,b=>{
+ b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{MT.tema=x.dataset.t;aplicarTema(MT.tema);SND.coin();save();temas()})},temas)}
+
+/* ============ AJUDANTE (joga o Ferro sozinho) ============ */
+function bestPlayable(){let k=-1;for(let i=COINS.length-1;i>0;i--)if(S.owned[i]&&S.s-0>=COINS[i].val){k=i;break}if(k<0)for(let i=1;i<COINS.length;i++)if(S.owned[i]){k=i;break}return k}
+function hire(){if(S.help||S.s<HELP.cost||!S.owned[1])return;S.s-=HELP.cost;MT.hires++;setTimeout(checkAch,300);S.help={name:NAMES[ri(0,NAMES.length-1)],col:COLS[ri(0,COLS.length-1)],left:HELP.flips,bar:0,seq:0,earned:0,hits:0,last:''};SND.coin();if(S.coin===0){const k=bestPlayable();if(k>0){S.coin=k;S.streak=0;drawCoin()}}toast('gold',`${S.help.name} foi contratado!`,`Levou a sua moeda de ferro. Você joga com a ${COINS[S.coin].n}.`);render()}
+function helperGuard(){if(S.help&&!S.owned.some((o,i)=>o&&i>0)){const n=S.help.name;S.help=null;if(S.coin!==0){S.coin=0;S.streak=0}drawCoin();toast('gold',`${n} devolveu a sua moeda de ferro`,'Você ficou sem outra moeda para jogar, então ele encerrou o serviço')}}
+function helperTick(){const H=S.help;if(!H||document.hidden)return;
+ let hit=rnd()<.5,g=0;if(!hit&&H.trevo&&rnd()<luckPct()/100){hit=true;H.lucky=(H.lucky||0)+1}
+ if(hit){H.hits++;H.bar++;H.seq++;if(H.bar>=4){H.bar=0;g++}if(H.seq>=4){H.seq=0;g++}}else H.seq=0;
+ H.left--;H.last=hit?'w':'l';
+ if(g){H.earned+=g;S.s+=g;tone(1900,.05,'square',.03);tone(2500,.07,'square',.03,.05);const w=$('#saldo');w.classList.remove('up');void w.offsetWidth;w.classList.add('up')}
+ if(H.left<=0){S.help=null;if(H.earned>=20)cnt('helperBig');setTimeout(checkAch,200);if(H.trevo)setTimeout(()=>toast('good','O trevo voltou para você',`Sua sorte: ${luckPct()}%`),100);toast(H.earned>=HELP.cost?'good':'bad',`${H.name} terminou o serviço`,`Ganhou ${H.earned} para você (custou ${HELP.cost}). ${H.earned>HELP.cost?'Lucro!':H.earned===HELP.cost?'Empatou.':'Teve azar.'}`);SND.win();render();return}
+ renderHelper(true);save();$('#saldo').textContent=S.s.toLocaleString('pt-BR')}
+function renderHelper(anim){const el=$('#helper'),H=S.help;el.hidden=!H;if(!H)return;
+ el.innerHTML=`<span class="hc m-ferro${anim?' fl':''}"></span><span class="last ${H.last}"></span><span class="hi"><b>${esc(H.name)} joga o Ferro para você${H.trevo?` <svg viewBox="-16 -30 32 32" style="width:13px;height:13px;vertical-align:-2px"><path d="${LEAFP}" fill="#5ee08a"/></svg>`:''}</b><small>faltam ${H.left} jogadas · ${H.hits} acertos${H.trevo?` · ${H.lucky||0} com sorte`:''}</small><span class="md">${[0,1,2,3].map(i=>`<i class="${i<H.bar?'on':''}"></i>`).join('')}<em></em>${[0,1,2,3].map(i=>`<i class="${i<H.seq?'s':''}"></i>`).join('')}</span></span><span class="earn">+${H.earned}<small>ganhos</small></span>`}
+setInterval(helperTick,HELP.ms);
+
+/* ============ TELA ============ */
+function render(){
+ if(S.s>(MT.c.bestSaldo||0)){MT.c.bestSaldo=S.s;if(S.s>=500)setTimeout(checkAch,50)}
+ $('#saldo').textContent=S.s.toLocaleString('pt-BR');const lp=myLuck(),lent=S.help&&S.help.trevo;$('#luckTxt').innerHTML=lent?` · <span class="lk" style="color:var(--mut)">sem trevo</span>`:lp?` · <span class="lk"><svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="#5ee08a"/></svg>sorte ${lp}%</span>`:'';$('#achBadge').textContent=ACHS.filter(a=>MT.ach[a.id]).length+'/'+ACHS.length;
+ const c=COINS[S.coin],d=[];
+ if(S.bank)d.push(S.j>S.bank.due?`<span class="debt b">Banco: deve ${S.bank.owe} · atrasado</span>`:`<span class="debt ${S.bank.due-S.j<=2?'w':''}">Banco: deve ${S.bank.owe} · ${S.bank.due-S.j+1} jogadas</span>`);
+ if(S.ag)d.push(`<span class="debt ${S.ag.secret==null&&S.ag.due-S.j<=1?'b':'w'}">Agiota: deve ${S.ag.owe} · ${S.ag.secret!=null?'prazo ?':(S.ag.due-S.j+1)+' jogadas'}</span>`);
+ if(S.agOffer)d.push(`<span class="debt w">Proposta do Agiota · ${S.agOffer.exp-S.j} jog.</span>`);
+ if(S.dep)d.push(`<span class="debt g">Depósito: ${S.dep.amt} → ${S.dep.amt+Math.round(S.dep.amt*S.dep.r)} · ${Math.max(0,S.dep.due-S.j)} jog.</span>`);
+ if(S.luck)d.push(`<span class="debt l">Estou com sorte! · ${S.luck.exp-S.j} jog.</span>`);
+ if(S.friends.length)d.push(`<span class="debt g">A receber de amigos: ${S.friends.reduce((a,f)=>a+f.back,0)}</span>`);
+ $('#debts').innerHTML=d.join('');$('#debts').style.display=d.length?'':'none';
+ $('#coins').innerHTML=COINS.map((k,i)=>{const own=S.owned[i],away=i===0&&S.help;return `<button class="ck ${i===S.coin?'on':''} ${own&&!away?'':'lock'}" data-i="${i}" aria-label="${k.n}${own?'':' — custa '+k.price}"><span class="mc ${k.cls}"></span><b>${k.short}</b><small>${away?'com o ajudante':own?(k.val?`+${k.val} por acerto`:'grátis'):`${k.price} p/ liberar`}</small>${own?'':'<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'}</button>`}).join('');
+ let p=`<div class="pl"><span>${c.seq} seguidas = +${c.bonus}</span><div class="dots">${Array.from({length:c.seq},(_,i)=>`<i class="${i<S.streak?'on':''}"></i>`).join('')}</div><em>${S.streak}/${c.seq}</em></div>`;
+ if(c.id==='ferro')p=`<div class="pl"><span>4 acertos = +1</span><div class="dots f">${[0,1,2,3].map(i=>`<i class="${i<S.ferro?'on':''}"></i>`).join('')}</div><em>${S.ferro}/4</em></div>`+p;
+ $('#prog').innerHTML=p;renderHelper(false);
+ $('#pCara').setAttribute('aria-pressed',S.pick==='cara');$('#pCoroa').setAttribute('aria-pressed',S.pick==='coroa');
+ $('#goSub').textContent=c.val?(S.s>=c.val?`acerta +${c.val} · erra −${c.val}`:`precisa de ${c.val} moedas para jogar`):'grátis · nunca perde moedas';
+ $('#go').disabled=busy;
+ const dot=(id,cls)=>{const b=$(id);let e=b.querySelector('.dot');if(!cls){e&&e.remove();return}if(!e){e=document.createElement('i');b.appendChild(e)}e.className='dot '+cls};
+ dot('#bBank',S.luck?'w':S.bank?(S.j>S.bank.due?'b':'w'):'');dot('#bAg',S.ag?'b':S.agOffer?'w':'');dot('#bFr',S.req?'w':'');
+ $('#sndIc').innerHTML=S.mute?'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>';
+ $('#bSnd').setAttribute('aria-label',S.mute?'Som desligado':'Som ligado');
+ save()}
+function result(cls,a,b){const r=$('#res');r.className='res '+cls;r.innerHTML=`${esc(a)}<small>${esc(b)}</small>`;requestAnimationFrame(()=>r.classList.add('on'));clearTimeout(result.t);result.t=setTimeout(()=>r.classList.remove('on'),2200)}
+function shake(){if(RM.matches)return;const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+
+let busy=false;
+async function jogar(){if(busy)return;if(S.coin===0&&S.help){toast('bad','A moeda de ferro está com o ajudante','Escolha outra moeda para jogar');return}const c=COINS[S.coin];
+ if(c.val&&S.s<c.val){toast('bad','Moedas insuficientes',`A ${c.n} precisa de ${c.val} moedas por jogada. Use o Ferro ou peça ao Banco.`);SND.alarm();return}
+ busy=true;render();$('#res').classList.remove('on');
+ let face=rnd()<.5?'cara':'coroa',lucky=false;if(face!==S.pick&&rnd()<myLuck()/100){face=S.pick;lucky=true}
+ await flip(face);if(lucky&&!RM.matches){await flipAgain()}const r=play(face),fn=face==='cara'?'CARA':'COROA';
+ if(r.win&&lucky)cnt('luckSaves');
+ if(r.win&&lucky){result('luck',`SORTE! ${fn} +${r.gain}`,`O trevo virou a moeda${r.msgs.length?' · '+r.msgs.join(' · '):''}`);SND.bonus();buzz([20,40,20,40,80]);FX.burst(['#3fbf6a','#5ee08a','#9df0b8','#f2c14e'],50,1.2)}
+ else if(r.win){if(r.msgs.length){result('bonus',`${fn}! +${r.gain}`,r.msgs.join(' · '));SND.bonus();buzz([20,40,20,40,80]);FX.burst(COLS_FX[c.id].concat(['#f2c14e']),55,1.25)}
+  else{result('win',`${fn}! ${r.gain?'+'+r.gain:'Acertou'}`,c.id==='ferro'?`Barra ${S.ferro}/4 · sequência ${S.streak}/4`:`Sequência ${S.streak}/${c.seq}`);SND.win();buzz(25);FX.burst(COLS_FX[c.id],24,.9)}}
+ else{result('lose',`${fn}. ${r.loss?'−'+r.loss:'Errou'}`,c.val?'A sequência zerou':'O Ferro não perde moedas · sequência zerou');SND.lose();buzz(70);if(r.loss)shake()}
+ busy=false;render()}
+
+/* ============ JANELAS ============ */
+let cur=null;
+function open(t,html,bind,again){cur=again||null;$('#shT').textContent=t;$('#shB').innerHTML=html;$('#ov').classList.add('on');$('#ov').setAttribute('aria-hidden','false');bind&&bind($('#shB'))}
+function close(){$('#ov').classList.remove('on');$('#ov').setAttribute('aria-hidden','true');cur=null}
+const refresh=()=>{render();if(cur)cur()};
+
+function buyCoin(i){const k=COINS[i];
+ open(`Moeda de ${k.n}`,`<div class="box" style="text-align:center"><span class="mc ${k.cls}" style="display:inline-block;width:70px;height:70px;border-radius:50%"></span><h3 style="margin-top:8px">${k.n}</h3><p>Cada acerto: <b style="color:var(--good)">+${k.val}</b> · cada erro: <b style="color:var(--bad)">−${k.val}</b><br>${k.seq} acertos seguidos: <b style="color:var(--gold)">+${k.bonus} de bônus</b></p><div class="big"><div><small>Preço</small><b>${k.price}</b></div><div><small>Você tem</small><b style="color:${S.s>=k.price?'var(--good)':'var(--bad)'}">${S.s}</b></div></div>
+ <button class="btn" id="buy" ${S.s<k.price?'disabled':''}>${S.s>=k.price?`Comprar por ${k.price}`:`Faltam ${k.price-S.s} moedas`}</button></div>`,b=>{b.querySelector('#buy').onclick=()=>{if(S.s<k.price)return;S.s-=k.price;S.owned[i]=true;S.coin=i;S.streak=0;drawCoin();setTimeout(()=>grant(LEAF_OF[k.id]),600);SND.bonus();FX.burst(COLS_FX[k.id],50,1.2);toast('gold',`Moeda de ${k.n} liberada!`,`Agora cada acerto vale ${k.val}`);close();render()}})}
+
+function bank(tab){tab=tab||(S.luck?'dep':bank.tab||'emp');bank.tab=tab;if(tab==='dep'){deposito();return}const B=S.bank;const TABS=`<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Empréstimo</button><button class="tab" role="tab" id="tDep" aria-selected="false">Depósito${S.luck?' ★':''}</button></div>`;
+ if(B){const late=S.j>B.due;open('Banco',TABS+`<div class="box"><h3>Você deve ao Banco</h3><div class="big"><div><small>Dívida</small><b style="color:var(--bad)">${B.owe}</b></div><div><small>${late?'Atraso':'Prazo'}</small><b>${late?'sim':(B.due-S.j+1)+' jog.'}</b></div></div>${late?`<div class="warn">Atrasado! A cada jogada a dívida sobe ${BANK.fine}. O Banco cobra sozinho assim que você tiver as moedas.</div>`:'<p>Se passar do prazo, a dívida sobe 1 por jogada e o Banco cobra sozinho do seu saldo.</p>'}
+  <button class="btn" id="pay" ${S.s<B.owe?'disabled':''}>${S.s>=B.owe?`Pagar ${B.owe}`:`Faltam ${B.owe-S.s} para pagar`}</button></div>`,b=>{b.querySelector('#tDep').onclick=()=>bank('dep');b.querySelector('#pay').onclick=()=>{if(S.s<B.owe)return;S.s-=B.owe;S.bank=null;MT.bankPaid++;checkAch();SND.coin();toast('good','Dívida paga!','O Banco empresta de novo quando quiser');close();render()}},()=>bank('emp'));return}
+ open('Banco',TABS+`<div class="box"><h3>Empréstimo simples</h3><p>Pegue moedas agora e devolva um pouco mais depois.</p><div class="big"><div><small>Recebe agora</small><b style="color:var(--good)">${BANK.take}</b></div><span class="arr">→</span><div><small>Devolve em ${BANK.term} jogadas</small><b>${BANK.back}</b></div></div><p>Atrasou? A dívida sobe 1 por jogada e o Banco cobra sozinho do seu saldo.</p><button class="btn" id="take">Pegar ${BANK.take} moedas</button></div>`,b=>{b.querySelector('#tDep').onclick=()=>bank('dep');b.querySelector('#take').onclick=()=>{S.s+=BANK.take;S.bank={owe:BANK.back,due:S.j+BANK.term,late:false};SND.coin();toast('good',`+${BANK.take} do Banco`,`Devolva ${BANK.back} em ${BANK.term} jogadas`);close();render()}},()=>bank('emp'))}
+
+function deposito(){const D=S.dep,TABS=`<div class="tabs" role="tablist"><button class="tab" role="tab" id="tEmp" aria-selected="false">Empréstimo</button><button class="tab" role="tab" aria-selected="true">Depósito${S.luck?' ★':''}</button></div>`;
+ if(D){const lucro=Math.round(D.amt*D.r),multa=Math.ceil(D.amt*DEP.fee),left=Math.max(0,D.due-S.j);
+  const lk=S.luck?`<div class="lucky"><h3>Estou com sorte!</h3><p style="color:var(--ink)">Rodada rara: jogue a moeda dourada do Banco. Acertou, os juros do depósito <b>dobram</b> (${Math.round(D.r*100)}% → ${Math.round(D.r*200)}%). Errou, caem pela metade (${Math.round(D.r*50)}%). Vale por mais ${S.luck.exp-S.j} jogada(s).</p><div class="pk2"><button data-f="cara">CARA</button><button data-f="coroa">COROA</button></div><button class="btn s" id="skip">Não, obrigado</button></div>`:'';
+  const badge=D.lucky==='up'?'<p style="color:var(--gold);font-weight:800">A sorte ajudou: juros dobrados!</p>':D.lucky==='down'?'<p style="color:var(--warn);font-weight:800">A sorte falhou: juros pela metade.</p>':'';
+  open('Banco',TABS+lk+`<div class="box"><h3>Seu depósito · plano ${D.plan}</h3>${badge}<div class="big"><div><small>Depositou</small><b>${D.amt}</b></div><span class="arr">→</span><div><small>Recebe em ${left} jogada(s)</small><b style="color:var(--good)">${D.amt+lucro}</b></div></div><p>Juros de ${Math.round(D.r*100)}%: +${lucro}. No fim do prazo o valor volta sozinho para o seu saldo.</p>
+  <div class="warn">Sacar agora: você recebe <b>${D.amt-multa}</b> (perde os juros e paga taxa de ${Math.round(DEP.fee*100)}%, ${multa} moedas).</div><button class="btn s" id="out">Sacar antes do prazo</button></div>`,b=>{
+   b.querySelector('#tEmp').onclick=()=>bank('emp');
+   b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>sorte(x.dataset.f));
+   const sk=b.querySelector('#skip');if(sk)sk.onclick=()=>{S.luck=null;render();deposito()};
+   b.querySelector('#out').onclick=()=>open('Sacar antes do prazo?',`<div class="warn">Você vai receber ${D.amt-multa} em vez de ${D.amt+lucro}. Perde ${lucro+multa} moedas.</div><button class="btn r" id="y">Sacar mesmo assim</button><button class="btn s" id="n">Deixar rendendo</button>`,bb=>{bb.querySelector('#y').onclick=()=>{S.s+=D.amt-multa;S.dep=null;S.luck=null;SND.lose();toast('bad','Depósito sacado',`Recebeu ${D.amt-multa} · taxa de ${multa}`);close();render()};bb.querySelector('#n').onclick=deposito})},deposito);return}
+ deposito.plan=deposito.plan??1;deposito.amt=Math.max(DEP.min,Math.min(deposito.amt||10,S.s));
+ const P=DEP.plans[deposito.plan],can=S.s>=DEP.min,a=deposito.amt,lucro=Math.round(a*P.r);
+ open('Banco',TABS+`<div class="box"><h3>Guarde e faça render</h3><p>Deposite moedas e receba de volta com juros no fim do prazo.</p>
+ <div class="plans">${DEP.plans.map((q,i)=>`<button class="plan" data-p="${i}" aria-pressed="${i===deposito.plan}"><small>${q.n}</small><b>+${Math.round(q.r*100)}%</b><small>${q.t} jogadas</small></button>`).join('')}</div>
+ ${can?`<div class="step"><button data-v="-5" aria-label="Menos 5">−</button><output id="amt">${a}</output><button data-v="5" aria-label="Mais 5">+</button><button class="all" data-v="all">Tudo</button></div>
+ <div class="big"><div><small>Deposita</small><b>${a}</b></div><span class="arr">→</span><div><small>Recebe em ${P.t} jogadas</small><b style="color:var(--good)">${a+lucro}</b></div></div>`:`<div class="warn">Você precisa de pelo menos ${DEP.min} moedas para depositar.</div>`}
+ <p>Sacar antes do prazo: perde os juros e paga taxa de ${Math.round(DEP.fee*100)}%. De vez em quando, raramente, o Banco oferece uma <b style="color:var(--gold)">rodada da sorte</b> que pode dobrar seus juros.</p>
+ <button class="btn" id="dep" ${can?'':'disabled'}>Depositar ${can?a:''}</button></div>`,b=>{
+  b.querySelector('#tEmp').onclick=()=>bank('emp');
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{deposito.plan=+x.dataset.p;SND.click();deposito()});
+  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{deposito.amt=x.dataset.v==='all'?S.s:Math.max(DEP.min,Math.min(S.s,deposito.amt+ +x.dataset.v));SND.click();deposito()});
+  b.querySelector('#dep').onclick=()=>{const v=deposito.amt;if(S.s<v||v<DEP.min)return;S.s-=v;S.dep={amt:v,r:P.r,due:S.j+P.t,plan:P.n,lucky:null};SND.coin();toast('good',`Depositou ${v}`,`Recebe ${v+Math.round(v*P.r)} em ${P.t} jogadas`);close();render()}},deposito)}
+
+async function sorte(pick){if(busy||!S.dep||!S.luck)return;close();busy=true;render();$('#res').classList.remove('on');
+ const D=S.dep,face=rnd()<.5?'cara':'coroa',c=COINS[S.coin];
+ $('#coin').innerHTML=`<div class="face m-sorte">${CARA}<span>CARA</span></div><div class="face back m-sorte">${COROA}<span>COROA</span></div>`;
+ await flip(face);S.luck=null;const fn=face==='cara'?'CARA':'COROA';
+ if(face===pick){D.r=D.r*2;D.lucky='up';cnt('luckWin');checkAch();result('bonus',`${fn}! Juros dobrados`,`Seu depósito agora rende ${Math.round(D.r*100)}%: recebe ${D.amt+Math.round(D.amt*D.r)}`);SND.bonus();buzz([20,40,20,40,90]);FX.burst(['#ffe08a','#f2c14e','#fff6c8','#ffffff'],70,1.4)}
+ else{D.r=D.r/2;D.lucky='down';result('lose',`${fn}. Que azar…`,`Os juros caíram para ${Math.round(D.r*100)}%`);SND.lose();buzz(80)}
+ setTimeout(()=>{if(!busy)drawCoin()},2200);busy=false;render()}
+
+function agiota(){const A=S.ag;
+ if(A){open('Agiota',`<div class="box"><h3>Você deve ao Agiota</h3><div class="big"><div><small>Dívida</small><b style="color:var(--bad)">${A.owe}</b></div><div><small>Prazo</small><b>${A.secret!=null?'?':(A.due-S.j+1)+' jog.'}</b></div></div>${A.kind==='visita'&&S.j<=A.due?'<p style="color:var(--warn)">Taxa de visita: +2 a cada jogada até o prazo.</p>':''}${A.secret!=null?'<p style="color:var(--warn)">Ele pode aparecer a qualquer momento.</p>':''}<div class="warn">No fim do prazo ele vem cobrar. Se você não tiver ${A.owe} moedas, ele leva a sua <b>melhor moeda</b>${S.owned.some((o,i)=>o&&i>0)?'':' — e como você só tem o Ferro, leva todo o seu saldo'}.</div>
+  <button class="btn r" id="pay" ${S.s<A.owe?'disabled':''}>${S.s>=A.owe?`Pagar ${A.owe}`:`Faltam ${A.owe-S.s} para pagar`}</button></div>`,b=>{b.querySelector('#pay').onclick=()=>{if(S.s<A.owe)return;S.s-=A.owe;S.ag=null;MT.agPaid++;checkAch();SND.coin();toast('good','Livre do Agiota!','Ufa.');close();render()}},agiota);return}
+ const O=S.agOffer&&AGO.find(x=>x.k===S.agOffer.k);
+ const off=O?`<div class="offer"><h3>Proposta especial: ${O.t}</h3><p style="color:var(--ink)">“Só pra você, hoje.” Vale por mais ${S.agOffer.exp-S.j} jogada(s).</p><div class="big"><div><small>Recebe agora</small><b style="color:var(--good)">${O.take}</b></div><span class="arr">→</span><div><small>Devolve em ${O.term} jogadas</small><b>${O.back}</b></div></div><button class="btn" id="oYes">Aceitar proposta</button><button class="btn s" id="oNo">Recusar</button><p class="fine">${esc(O.fine)}</p></div>`:'';
+ open('Agiota',off+`<div class="box"><h3>Dinheiro rápido</h3><p>Muito dinheiro na hora, mas ele cobra caro e não espera.</p><div class="big"><div><small>Recebe agora</small><b style="color:var(--good)">${AG.take}</b></div><span class="arr">→</span><div><small>Devolve em ${AG.term} jogadas</small><b style="color:var(--bad)">${AG.back}</b></div></div><div class="warn">Se não tiver ${AG.back} moedas quando ele vier cobrar, ele leva a sua melhor moeda.</div><button class="btn r" id="take">Pegar ${AG.take} moedas</button></div>`,b=>{const y=b.querySelector('#oYes');if(y)y.onclick=()=>{S.s+=O.take;S.ag={owe:O.back,due:S.j+O.term,kind:O.k};if(O.k==='surpresa')S.ag.secret=S.j+ri(4,O.term);S.agOffer=null;SND.coin();buzz(60);toast('gold',`+${O.take} do Agiota`,`Proposta “${O.t}” aceita. Leu as letras miúdas?`);close();render()};const n=b.querySelector('#oNo');if(n)n.onclick=()=>{S.agOffer=null;cnt('agRefuse');checkAch();toast('good','Proposta recusada','O Agiota deu de ombros');render();agiota()};
+ b.querySelector('#take').onclick=()=>{S.s+=AG.take;S.ag={owe:AG.back,due:S.j+AG.term};SND.coin();buzz(60);toast('bad',`+${AG.take} do Agiota`,`Ele volta em ${AG.term} jogadas para buscar ${AG.back}`);close();render()}},agiota)}
+
+function amigos(){const R=S.req,H=S.help;
+ const lp=luckPct(),trevoBox=H?(lp?`<div class="box" style="border-color:rgba(63,191,106,.5)"><h3>Trevo da Sorte (${lp}%)</h3>${H.trevo?`<p>O trevo está com ${esc(H.name)}: quando ele ia errar, tem ${lp}% de chance de a moeda virar. Enquanto isso, <b>você joga sem sorte</b>.</p><button class="btn s" id="trevoBack">Pegar o trevo de volta</button>`:`<p>Empreste o seu trevo para ${esc(H.name)}: ele ganha ${lp}% de sorte nas jogadas dele, mas <b>você fica sem sorte</b> até pegar de volta ou o contrato acabar.</p><button class="btn" id="trevoGo">Emprestar o trevo</button>`}</div>`:`<div class="box"><p style="margin:0">Quando tiver folhas da sorte, você poderá emprestar o seu trevo para o ajudante.</p></div>`):'';
+ let hs=H?trevoBox+`<div class="box" style="border-color:rgba(201,138,74,.55)"><h3>Ajudante: ${esc(H.name)}</h3><p>Jogando o Ferro para você a cada ${HELP.ms/1000}s. Faltam ${H.left} jogadas · já ganhou <b style="color:var(--gold)">${H.earned}</b>.</p><button class="btn s" id="fire">Dispensar (sem reembolso)</button></div>`:`<div class="box" style="border-color:rgba(201,138,74,.55)"><h3>Contratar um ajudante</h3><p>Um amigo joga a sua moeda de ferro sozinho, ${HELP.flips} vezes (uma a cada ${HELP.ms/1000}s). Mesmas regras: 4 acertos = +1 e 4 seguidas = +1. Em média rende uns 15.</p><div class="big"><div><small>Custa</small><b>${HELP.cost}</b></div><span class="arr">→</span><div><small>Joga</small><b>${HELP.flips}×</b></div></div>${S.owned[1]?'':'<div class="warn">Libere a moeda de Prata para contratar: enquanto o ajudante usa o seu Ferro, você precisa de outra moeda para jogar.</div>'}<p style="font-size:13px">Enquanto ele trabalha, a sua moeda de ferro fica com ele.</p><button class="btn" id="hire" ${S.s<HELP.cost||!S.owned[1]?'disabled':''}>${!S.owned[1]?'Precisa da moeda de Prata':S.s>=HELP.cost?`Contratar por ${HELP.cost}`:`Faltam ${HELP.cost-S.s} moedas`}</button></div>`;
+ const ofA=Math.max(1,Math.min(OFR.max,amigos.a||3,S.s||1)),ofR=OFR.rates[amigos.r??1],ofBack=Math.round(ofA*(1+ofR.r)),cdLeft=Math.max(0,S.offerCd-S.j),full=S.friends.length>=3;
+ const ofBox=`<div class="box" style="border-color:rgba(94,224,138,.45)"><h3>Oferecer empréstimo</h3><p>Ofereça até ${OFR.max} moedas para a turma. Quanto maior o juro, menos gente aceita — e quem aceita costuma ser mais enrolado.</p>
+ <div class="step"><button data-oa="-1" aria-label="Menos">−</button><output>${ofA}</output><button data-oa="1" aria-label="Mais">+</button></div>
+ <div class="rates">${OFR.rates.map((q,i)=>`<button data-or="${i}" aria-pressed="${q===ofR}">${Math.round(q.r*100)}%<small>${q.acc>=.8?'fácil':q.acc>=.6?'médio':q.acc>=.4?'difícil':'raro'}</small></button>`).join('')}</div>
+ <div class="big"><div><small>Empresta</small><b>${ofA}</b></div><span class="arr">→</span><div><small>Recebe em ${OFR.term} jogadas</small><b style="color:var(--good)">${ofBack}</b></div></div>
+ <p>Chance de alguém aceitar: <b>${Math.round(ofR.acc*100)}%</b> · chance de pagar: <b>${Math.round(ofR.trust*100)}%</b></p>
+ <button class="btn" id="offer" ${S.s<ofA||cdLeft||full?'disabled':''}>${full?'Você já tem 3 empréstimos na rua':cdLeft?`Espere ${cdLeft} jogada(s) para oferecer de novo`:S.s<ofA?`Você não tem ${ofA} moedas`:`Oferecer ${ofA} a ${Math.round(ofR.r*100)}%`}</button></div>`;
+ let h=hs+ofBox+(R?`<div class="box"><div class="friend"><span class="av" style="background:${R.col}">${esc(R.name[0])}</span><div><h3>${esc(R.name)}<span class="tag ${R.good?'ok':'no'}">${R.good?'Paga em dia':'Enrolado'}</span></h3><p style="margin:0">${R.good?'Costuma pagar direitinho.':'Promete muito, mas às vezes some.'}</p></div></div><div class="big"><div><small>Pede</small><b>${R.amt}</b></div><span class="arr">→</span><div><small>Devolve em ${R.term} jogadas</small><b style="color:var(--good)">${R.back}</b></div></div><p>Chance de pagar: <b style="color:${R.good?'var(--good)':'var(--warn)'}">${Math.round(R.trust*100)}%</b> · o pedido some em ${R.exp-S.j} jogada(s).</p><button class="btn" id="lend" ${S.s<R.amt?'disabled':''}>${S.s>=R.amt?`Emprestar ${R.amt}`:`Você não tem ${R.amt} moedas`}</button><button class="btn s" id="no">Agora não</button></div>`:`<div class="box"><p style="margin:0">Ninguém pediu empréstimo ainda. De vez em quando um amigo aparece pedindo moedas — se você emprestar, ele devolve com lucro… se pagar.</p></div>`);
+ h+=S.friends.length?`<h3 style="font-size:15px;color:var(--gold);margin:6px 0 8px">Quem te deve</h3>`+S.friends.map(f=>`<div class="box friend" style="margin-bottom:8px"><span class="av" style="background:${f.col}">${esc(f.name[0])}</span><div><h3>${esc(f.name)}</h3><p style="margin:0">Vai devolver ${f.back} em ${Math.max(0,f.due-S.j)} jogada(s)</p></div></div>`).join(''):'';
+ open('Amigos',h,b=>{
+  b.querySelectorAll('[data-oa]').forEach(x=>x.onclick=()=>{amigos.a=Math.max(1,Math.min(OFR.max,Math.max(1,S.s),ofA+ +x.dataset.oa));SND.click();amigos()});
+  b.querySelectorAll('[data-or]').forEach(x=>x.onclick=()=>{amigos.r=+x.dataset.or;SND.click();amigos()});
+  const ob=b.querySelector('#offer');if(ob)ob.onclick=()=>{if(S.s<ofA||S.offerCd>S.j||S.friends.length>=3)return;S.offerCd=S.j+OFR.cd;const nm=NAMES[ri(0,NAMES.length-1)],col=COLS[ri(0,COLS.length-1)];
+   if(rnd()<ofR.acc){S.s-=ofA;S.friends.push({name:nm,col,amt:ofA,back:ofBack,trust:ofR.trust,due:S.j+OFR.term,r:ofR.r});SND.coin();toast('good',`${nm} aceitou!`,`Pegou ${ofA} e promete devolver ${ofBack} em ${OFR.term} jogadas`)}
+   else{SND.lose();toast('bad','Ninguém aceitou',ofR.r>=.6?'Juro alto demais para a turma. Tente de novo em 3 jogadas.':'A turma não precisou agora. Tente de novo em 3 jogadas.')}
+   render();amigos()};
+  const tg=b.querySelector('#trevoGo');if(tg)tg.onclick=()=>{S.help.trevo=true;SND.bonus();toast('good',`Trevo emprestado para ${S.help.name}`,`Ele ganha ${luckPct()}% de sorte; você fica sem até pegar de volta`);render();amigos()};const tb=b.querySelector('#trevoBack');if(tb)tb.onclick=()=>{S.help.trevo=false;SND.coin();toast('good','O trevo voltou para você',`Sua sorte: ${luckPct()}%`);render();amigos()};
+  const hb=b.querySelector('#hire');if(hb)hb.onclick=()=>{hire();amigos()};const fb=b.querySelector('#fire');if(fb)fb.onclick=()=>{const n=S.help.name;S.help=null;toast('bad',`${n} foi dispensado`,'Sem reembolso');render();amigos()};
+  const l=b.querySelector('#lend');if(l)l.onclick=()=>{if(S.s<R.amt)return;S.s-=R.amt;S.friends.push({name:R.name,col:R.col,amt:R.amt,back:R.back,trust:R.trust,due:S.j+R.term});S.req=null;SND.coin();toast('gold',`Você emprestou ${R.amt} para ${R.name}`,`Ele promete devolver ${R.back}`);render();amigos()};
+  const n=b.querySelector('#no');if(n)n.onclick=()=>{S.req=null;render();amigos()}},amigos)}
+
+function ajuda(){open('Como jogar',`<div class="rules"><p>Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>. Junte moedas para comprar moedas melhores.</p>
+ <h3>As moedas</h3><ul>
+ <li><b>Ferro enferrujado</b> (sua, grátis): a cada 4 acertos ganha 1 moeda. Acertou 4 seguidas: +1 extra. Nunca perde moedas.</li>
+ <li><b>Prata</b> (custa 15): +1 por acerto. 5 seguidas: +2.</li>
+ <li><b>Ouro</b> (custa 50): +5 por acerto. 5 seguidas: +10.</li>
+ <li><b>Platina</b> (custa 100): +15 por acerto. 5 seguidas: +50.</li></ul>
+ <p>Com Prata, Ouro e Platina, errar tira o mesmo valor do acerto. Errou, a sequência volta a zero. Trocar de moeda também zera a sequência.</p>
+ <h3>Conquistas e Trevo da Sorte</h3><p>Ganhe conquistas no troféu do topo. Cada moeda nova dá uma folha de sorte (Prata +2%, Ouro +3%, Platina +5%); com as 3 você ganha a 4ª folha (+5%). A sorte é a chance de a moeda quicar de novo e virar para o seu lado quando você ia errar.</p>
+ <h3>Banco</h3><p>Pegue ${BANK.take}, devolva ${BANK.back} em ${BANK.term} jogadas. Atrasou: +1 de dívida por jogada, e ele cobra sozinho quando você tiver as moedas.</p>
+ <h3>Depósito no Banco</h3><p>Escolha um prazo: ${DEP.plans.map(q=>`${q.n} (${q.t} jogadas, +${Math.round(q.r*100)}%)`).join(', ')}. No fim, o dinheiro volta sozinho com os juros. Sacar antes: perde os juros e paga ${Math.round(DEP.fee*100)}% de taxa. Rara rodada da sorte: acertou, os juros dobram; errou, caem pela metade.</p>
+ <h3>Agiota</h3><p>Pegue ${AG.take}, devolva ${AG.back} em ${AG.term} jogadas. Se não tiver as moedas quando ele chegar, ele leva a sua melhor moeda. Às vezes ele aparece com uma proposta especial que parece ótima — leia as letras miúdas.</p>
+ <h3>Ajudante</h3><p>Em Amigos, contrate alguém por ${HELP.cost} para jogar o Ferro ${HELP.flips} vezes sozinho, uma a cada ${HELP.ms/1000}s, com as mesmas regras. Precisa ter a Prata liberada, porque enquanto ele trabalha a sua moeda de ferro fica com ele. Ele só joga com o jogo aberto, e as jogadas dele não contam para os prazos.</p>
+ <h3>Emprestar o trevo</h3><p>Em Amigos, você pode emprestar o seu Trevo da Sorte para o ajudante: ele ganha a sua % de sorte nas jogadas dele, e você joga sem sorte até pegar de volta ou o contrato acabar.</p>
+ <h3>Oferecer empréstimo</h3><p>Em Amigos, ofereça de 1 a ${OFR.max} moedas a 20%, 40%, 60% ou 100% de juros, com prazo de ${OFR.term} jogadas. Juro alto: menos gente aceita e mais gente dá calote. Depois de cada oferta, espere ${OFR.cd} jogadas.</p>
+ <h3>Amigos</h3><p>De vez em quando alguém pede moedas. Empreste e receba com lucro — mas os “enrolados” às vezes somem.</p>
+ <h3>Seus números</h3><p>Jogadas: ${S.st.t} · acertos: ${S.st.t?Math.round(S.st.h/S.st.t*100):0}% · maior sequência: ${S.st.best} · bônus ganhos: ${S.st.bonus}</p></div>
+ <button class="btn" id="seeIntro">Ver a introdução de novo</button><button class="btn s" id="reset">Recomeçar do zero</button>`,b=>{b.querySelector('#seeIntro').onclick=()=>{close();intro(0)};b.querySelector('#reset').onclick=()=>open('Recomeçar?','<div class="warn">Você perde todas as moedas, dívidas e moedas compradas.</div><button class="btn r" id="y">Sim, recomeçar</button><button class="btn s" id="n">Cancelar</button>',bb=>{bb.querySelector('#y').onclick=()=>{const m=S.mute;S=fresh();S.mute=m;drawCoin();close();render();toast('gold','Jogo novo','Comece com a sua moeda de ferro')};bb.querySelector('#n').onclick=ajuda})})}
+
+/* ============ AVISO INICIAL ============ */
+const LEAF_ICON=`<svg viewBox="-34 -34 68 68"><path d="M0 2Q4 16 12 26" stroke="#3a8a52" stroke-width="3" fill="none" stroke-linecap="round"/>${['#d9dfe4','#f2c14e','#bcd2ea','#3fbf6a'].map((c,i)=>`<path d="M0 0C-3-4-13-9-12-19C-11-26-3-27 0-21C3-27 11-26 12-19C13-9 3-4 0 0Z" transform="rotate(${i*90})" fill="${c}"/>`).join('')}</svg>`;
+const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const INTRO=[
+ {t:'Bem-vindo ao Cara ou Coroa',art:'<span class="mc2 m-ferro"></span>',li:['Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>.','Você começa com a <b>moeda de ferro enferrujado</b>: é grátis e nunca tira moedas.','No Ferro, a cada 4 acertos você ganha 1 moeda, e 4 acertos seguidos dão +1.']},
+ {t:'Moedas melhores',art:'<span style="display:flex;gap:6px"><span class="mc2 m-prata" style="width:46px;height:46px"></span><span class="mc2 m-ouro" style="width:46px;height:46px"></span><span class="mc2 m-plat" style="width:46px;height:46px"></span></span>',li:['Compre moedas no topo: <b>Prata</b> (15), <b>Ouro</b> (50) e <b>Platina</b> (100).','Elas pagam +1, +5 e +15 por acerto — mas errar tira o mesmo valor.','Acerte <b>5 seguidas</b> para ganhar bônus. Errar ou trocar de moeda zera a sequência.']},
+ {t:'Banco',art:ICO('<path d="M3 10l9-6 9 6zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/>'),li:['<b>Empréstimo:</b> pegue 10 e devolva 12 em 10 jogadas. Atrasou, a dívida sobe.','<b>Depósito:</b> guarde moedas e receba com juros no fim do prazo (até +50%). Sacar antes tem taxa.','Às vezes, raramente, aparece a rodada <b>“Estou com sorte”</b>, que pode dobrar os juros.']},
+ {t:'Agiota',art:ICO('<path d="M12 3a5 5 0 0 0-5 5v2h10V8a5 5 0 0 0-5-5z"/><path d="M5 10h14l-1 4H6zM8 14l-1 7M16 14l1 7"/>'),li:['Dinheiro rápido: pegue 25 e devolva 40 em 6 jogadas.','Sem dinheiro quando ele vier cobrar? Ele leva a sua <b>melhor moeda</b>.','Às vezes ele aparece com <b>propostas especiais</b>. Leia as letras miúdas!']},
+ {t:'Amigos e ajudante',art:ICO('<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>'),li:['Amigos pedem moedas emprestadas, e você também pode <b>oferecer</b> até 5 com o juro que quiser. Uns pagam, outros dão calote.','Com a Prata liberada, <b>contrate um ajudante</b> por 7: ele joga o seu Ferro sozinho e as moedas caem no seu saldo.','Só as <b>suas</b> jogadas contam para os prazos.']},
+ {t:'Conquistas e Trevo da Sorte',art:LEAF_ICON,li:['Ganhe <b>conquistas</b> no troféu do topo. Elas ficam salvas para sempre.','Cada moeda nova dá uma <b>folha da sorte</b>. O trevo completo dá 15% de chance de a moeda virar para o seu lado quando você ia errar.','Dá para <b>emprestar o trevo</b> ao ajudante — mas aí você joga sem sorte.']},
+ {t:'Tudo pronto!',art:ICO('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.7-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1" fill="var(--gold)"/><circle cx="10" cy="7" r="1" fill="var(--gold)"/><circle cx="14.5" cy="7" r="1" fill="var(--gold)"/>'),li:['Troque as <b>cores do jogo</b> no botão de paleta.','O jogo se salva sozinho no aparelho.','Esqueceu algo? Toque em <b>?</b> no topo para ver as regras ou rever este aviso.']}];
+let iPg=0;
+function intro(p=0){iPg=Math.max(0,Math.min(INTRO.length-1,p));const it=INTRO[iPg],last=iPg===INTRO.length-1;
+ $('#ibox').innerHTML=`<div class="art">${it.art}</div><small class="st">${iPg+1} de ${INTRO.length}</small><h2 id="iT">${it.t}</h2><ul>${it.li.map(x=>`<li><span>${x}</span></li>`).join('')}</ul><div class="idots">${INTRO.map((_,i)=>`<i class="${i===iPg?'on':''}"></i>`).join('')}</div><div class="inav">${iPg?'<button class="btn s" id="iPrev">Voltar</button>':''}<button class="btn" id="iNext">${last?'Começar a jogar':'Próximo'}</button></div>${last?'':'<button class="iskip" id="iSkip">Pular introdução</button>'}`;
+ $('#intro').hidden=false;const pv=$('#iPrev');if(pv)pv.onclick=()=>{SND.click();intro(iPg-1)};$('#iNext').onclick=()=>{SND.click();if(last)closeIntro();else intro(iPg+1)};const sk=$('#iSkip');if(sk)sk.onclick=closeIntro;$('#iNext').focus({preventScroll:true})}
+function closeIntro(){$('#intro').hidden=true;MT.intro=1;save();if(S.st.t===0)setTimeout(()=>toast('gold','Boa sorte!','Comece com a sua moeda de ferro: é grátis'),300)}
+{let x0=null;$('#intro').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#intro').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)intro(iPg+(dx<0?1:-1));x0=null})}
+
+/* ============ EVENTOS ============ */
+$('#go').onclick=jogar;
+$('#pCara').onclick=()=>{S.pick='cara';SND.click();render()};
+$('#pCoroa').onclick=()=>{S.pick='coroa';SND.click();render()};
+$('#coins').onclick=e=>{const b=e.target.closest('.ck');if(!b||busy)return;const i=+b.dataset.i;SND.click();if(!S.owned[i]){buyCoin(i);return}if(i===0&&S.help){toast('bad','A moeda de ferro está com o ajudante',`${S.help.name} está jogando com ela. Espere terminar ou dispense em Amigos.`);return}if(i!==S.coin){S.coin=i;S.streak=0;drawCoin();render()}};
+$('#bBank').onclick=()=>{SND.click();bank()};$('#bAg').onclick=()=>{SND.click();agiota()};$('#bFr').onclick=()=>{SND.click();amigos()};
+$('#helper').onclick=()=>{SND.click();amigos()};
+$('#bTema').onclick=()=>{SND.click();temas()};
+$('#bAch').onclick=()=>{SND.click();conquistas()};
+$('#bHelp').onclick=()=>{SND.click();ajuda()};
+$('#bSnd').onclick=()=>{S.mute=!S.mute;render();SND.click()};
+$('#shX').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+addEventListener('keydown',e=>{if(!$('#intro').hidden){if(e.key==='ArrowRight')intro(iPg+1);if(e.key==='ArrowLeft')intro(iPg-1);if(e.key==='Escape')closeIntro();return}if(e.key==='Escape')close();if($('#ov').classList.contains('on'))return;if(e.key===' '||e.key==='Enter'){if(document.activeElement===document.body||document.activeElement===$('#go')){e.preventDefault();jogar()}}});
+addEventListener('resize',sizeCoin);
+try{new ResizeObserver(sizeCoin).observe($('#arena'))}catch(e){}
+
+/* ============ INÍCIO ============ */
+aplicarTema(MT.tema);
+if(!S.owned[S.coin])S.coin=0;helperGuard();if(S.coin===0&&S.help){const k=bestPlayable();if(k>0)S.coin=k}
+drawCoin();sizeCoin();render();
+if(!MT.intro)setTimeout(()=>intro(0),300);
+</script>
+<script>
+// Funciona offline quando o jogo está publicado num site (https)
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
