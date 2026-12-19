@@ -6,6 +6,240 @@
 <meta name="theme-color" content="#123b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Cara ou Coroa</title>
+<meta name="claude:search" content="Jogo simples de cara ou coroa para celular. Comece com uma moeda de ferro enferrujado, junte moedas acertando, compre moedas de prata, ouro e platina que valem mais, e use Banco, Agiota e empréstimos a amigos. Tem sequências de acertos com bônus e salva o progresso no aparelho.">
+<style>
+:root{--body:#071a12;--g1:#18503b;--g2:#0e2f23;--g3:#0a241a;--sheet:#0f3226;--tab:#18503b;--toast:rgba(7,26,18,.96);--a1:#ffe08a;--a2:#f2c14e;--a3:#c9961e;--ash:#8a6508;--aink:#2b1d00;--bg:#0e2f23;--bg2:#123b2c;--card:rgba(0,0,0,.25);--line:rgba(255,255,255,.12);--ink:#f6f0e2;--mut:#a8c4b6;--gold:#f2c14e;--good:#5ee08a;--bad:#ff6b6b;--warn:#ffb340;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--body);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb));background:radial-gradient(ellipse at 50% 40%,var(--g1),var(--g2) 55%,var(--g3));transition:background .4s}
+
+/* temas */
+:root[data-tema=ferro]{--body:#140b06;--g1:#5c3a24;--g2:#3a2416;--g3:#22140b;--sheet:#2e1c12;--tab:#5c3a24;--toast:rgba(20,11,6,.96);--gold:#e8a062;--a1:#f6c79c;--a2:#d9864a;--a3:#a85a24;--ash:#6a3210;--aink:#2a1206;--mut:#c9b29e;--card:rgba(0,0,0,.28)}
+:root[data-tema=prata]{--body:#0c0f12;--g1:#424d58;--g2:#262d34;--g3:#161b20;--sheet:#222a31;--tab:#424d58;--toast:rgba(12,15,18,.96);--gold:#e4eaef;--a1:#ffffff;--a2:#cfd6dc;--a3:#8b959e;--ash:#535c64;--aink:#1b2126;--mut:#a9b3bc}
+:root[data-tema=ouro]{--body:#12050a;--g1:#5a2030;--g2:#33121b;--g3:#1e0a10;--sheet:#2d1119;--tab:#5a2030;--toast:rgba(18,5,10,.96);--gold:#f5c95a;--mut:#d4aab3}
+:root[data-tema=plat]{--body:#05111c;--g1:#22547a;--g2:#123250;--g3:#0a1f33;--sheet:#11304a;--tab:#22547a;--toast:rgba(5,17,28,.96);--gold:#cfe6fb;--a1:#ffffff;--a2:#bcd8f2;--a3:#7fa8d0;--ash:#3f6890;--aink:#0d2236;--mut:#a3c0d8}
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tm{border:2px solid var(--line);border-radius:16px;overflow:hidden;text-align:start;background:rgba(0,0,0,.2)}
+.tm[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tm .pv{height:84px;position:relative;display:grid;place-items:center}
+.tm .pv i{width:40px;height:40px;border-radius:50%}
+.tm .pv u{position:absolute;left:10px;right:10px;bottom:8px;height:12px;border-radius:99px}
+.tm b{display:block;padding:8px 10px 2px;font-size:14.5px}
+.tm small{display:block;padding:0 10px 9px;color:var(--mut);font-size:12px}
+.tm .ok{position:absolute;top:6px;right:8px;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff}
+/* topo */
+.top{display:flex;align-items:center;gap:6px}
+.wallet{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.wallet .ic{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff2b0,#f2c14e 45%,#b8860f);box-shadow:inset 0 0 0 3px #c99a1e;flex:none}
+.wallet small{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.wallet b{display:block;font-size:24px;font-weight:900;color:var(--gold);line-height:1.05}
+.ib{width:42px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.debts{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
+.debt{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.debt.w{color:var(--warn);border-color:rgba(255,179,64,.5)}
+.debt.b{color:#fff;background:rgba(200,40,40,.6);border-color:var(--bad);animation:pulse 1s infinite}
+.debt.g{color:var(--good);border-color:rgba(94,224,138,.4)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(255,107,107,.4)}}
+
+/* moedas */
+.coins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ck{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative}
+.ck .mc{width:34px;height:34px;border-radius:50%}
+.ck b{font-size:12px;font-weight:900;line-height:1.1}
+.ck small{font-size:11px;color:var(--mut);font-weight:700;line-height:1.15}
+.ck.on{border-color:var(--gold);background:rgba(242,193,78,.12)}
+.ck.lock .mc{filter:grayscale(1) brightness(.55)}
+.ck.lock small{color:var(--gold)}
+.ck .lk{position:absolute;top:5px;right:6px;width:14px;height:14px;opacity:.8}
+
+/* arena */
+.arena{position:relative;flex:1;min-height:150px;perspective:900px}
+.floor{position:absolute;left:50%;bottom:12%;width:min(68%,280px);aspect-ratio:3/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.3),transparent 70%)}
+.cw{position:absolute;left:50%;bottom:18%;width:var(--cs);height:var(--cs);margin-left:calc(var(--cs) / -2);transform-origin:50% 100%;--cs:120px}
+.coin{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.face.back{transform:rotateX(180deg)}
+.face::before{content:"";position:absolute;inset:7%;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.face::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,rgba(255,255,255,.5),transparent 40%,transparent 60%,rgba(0,0,0,.25))}
+.face svg{width:50%;height:50%;position:relative;z-index:1}
+.face span{position:absolute;bottom:13%;font-size:calc(var(--cs)*.09);font-weight:900;letter-spacing:.12em;z-index:1}
+.shadow{position:absolute;left:50%;bottom:calc(18% - 9px);width:110px;height:16px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%)}
+.m-ferro{background:radial-gradient(circle at 30% 30%,#b9a99a,#7d6a5a 45%,#4a3a2e);box-shadow:inset 0 0 0 5px #5e4a3a,inset 0 0 16px #2a1a10}
+.m-ferro svg,.m-ferro span{color:#2e2218}
+.m-ferro .rs{position:absolute;border-radius:50%;background:radial-gradient(circle,#b0622a,#8a4a1e 55%,transparent 72%)}
+.m-prata{background:radial-gradient(circle at 30% 30%,#ffffff,#cfd6dc 40%,#8b959e);box-shadow:inset 0 0 0 5px #a3adb6,inset 0 0 16px #5d666e}
+.m-prata svg,.m-prata span{color:#4a535b}
+.m-ouro{background:radial-gradient(circle at 30% 30%,#fff2b0,#f2c14e 40%,#b8860f);box-shadow:inset 0 0 0 5px #c99a1e,inset 0 0 16px #7a5600}
+.m-ouro svg,.m-ouro span{color:#7a5200}
+.m-plat{background:radial-gradient(circle at 30% 30%,#ffffff,#dbe7f3 40%,#8fa8c4);box-shadow:inset 0 0 0 5px #a9bdd3,inset 0 0 18px #5b7aa0}
+.m-plat svg,.m-plat span{color:#33557d}
+.res{position:absolute;left:0;right:0;top:4%;text-align:center;font-weight:900;font-size:clamp(21px,6vw,28px);text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none;z-index:2}
+.res.on{opacity:1;transform:none}
+.res small{display:block;font-size:14px;color:var(--ink);font-weight:700;opacity:.85}
+.res.win{color:var(--good)}.res.lose{color:var(--bad)}.res.bonus{color:var(--gold)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+/* progresso */
+.prog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:grid;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.pl>span{flex:none;width:112px;white-space:nowrap}
+.dots{display:flex;gap:5px;flex:1}
+.dots i{flex:1;height:10px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);transition:background .2s}
+.dots i.on{background:var(--gold);border-color:transparent}
+.dots.f i.on{background:#c98a4a}
+.pl em{font-style:normal;color:var(--gold);flex:none;width:44px;text-align:right}
+
+/* jogar */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{min-height:50px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:16px;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:8px}
+.pk svg{width:22px;height:22px}
+.pk[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(242,193,78,.14)}
+.go{min-height:62px;border-radius:18px;font-weight:900;font-size:21px;letter-spacing:.06em;color:var(--aink);background:linear-gradient(180deg,var(--a1),var(--a2) 55%,var(--a3));box-shadow:0 5px 0 var(--ash);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.gorow{display:grid;grid-template-columns:1fr 92px;gap:8px}
+.blow{min-height:62px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.blow svg{width:22px;height:22px;color:#9fd8ff}
+.blow small{font-size:11px;font-weight:800;color:var(--mut)}
+.blow.hot{border-color:rgba(242,193,78,.7);box-shadow:0 0 14px rgba(242,193,78,.35)}
+.blow.hot small{color:var(--gold)}
+.blow:disabled{opacity:.6}
+.blow.hot:disabled{opacity:1}
+.wallet{min-width:0;overflow:hidden}.wallet>div{min-width:0}.wallet small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.top{gap:5px}.ib{width:38px}.wallet{gap:7px;padding:8px 9px}.wallet .ic{width:28px;height:28px}.wallet b{font-size:21px}}
+.blow:active:not(:disabled){transform:translateY(2px)}
+.cw.puff{animation:puff .55s ease}
+@keyframes puff{30%{transform:scale(1.06) rotate(-6deg)}60%{transform:scale(.98) rotate(4deg)}}
+.go small{font-size:12.5px;font-weight:800;letter-spacing:0;opacity:.8}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--ash)}
+.go:disabled{filter:grayscale(.6) brightness(.75)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ac{min-height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px;position:relative}
+.ac svg{width:20px;height:20px}
+.ac .dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.ac .dot.b{background:var(--bad)}
+
+/* janelas */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:480px;max-height:86%;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + var(--sb));transform:translateY(24px);transition:transform .2s}
+.ov.on .sheet{transform:none}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh h2{font-size:22px;font-weight:900;color:var(--gold)}
+.x{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);font-size:24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.box h3{font-size:16px;font-weight:900;margin-bottom:4px}
+.box p{color:var(--mut);font-size:14px;margin-bottom:6px}
+.big{display:flex;align-items:center;justify-content:space-around;text-align:center;margin:8px 0}
+.big div small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.big div b{font-size:26px;font-weight:900}
+.big .arr{font-size:22px;color:var(--mut)}
+.btn{min-height:50px;width:100%;border-radius:14px;font-weight:900;font-size:16px;background:var(--a2);color:var(--aink);margin-top:6px}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:#d84343;color:#fff}
+.btn:disabled{opacity:.4}
+.warn{background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.45);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0}
+.friend{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#162;flex:none;font-size:18px}
+.tag{display:inline-block;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.ok{background:rgba(94,224,138,.2);color:var(--good)}.tag.no{background:rgba(255,107,107,.2);color:#ff9d9d}
+.m-sorte{background:conic-gradient(from 0deg,#fff6c8,#f2c14e,#ffe08a,#c9961e,#fff6c8,#f2c14e,#fff6c8);box-shadow:inset 0 0 0 5px #fff2b0,0 0 30px rgba(242,193,78,.8),inset 0 0 18px #a07000}
+.m-sorte svg,.m-sorte span{color:#6b4500}
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,.25);padding:4px;border-radius:12px}
+.tab{flex:1;min-height:42px;border-radius:9px;font-weight:800;color:var(--mut)}
+.tab[aria-selected=true]{background:var(--tab);color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.plan{border:2px solid var(--line);background:rgba(0,0,0,.2);border-radius:12px;padding:8px 4px;text-align:center}
+.plan b{display:block;font-size:20px;color:var(--good)}.plan small{color:var(--mut);font-size:12px;font-weight:700}
+.plan[aria-pressed=true]{border-color:var(--gold);background:rgba(242,193,78,.12)}
+.step{display:flex;align-items:center;gap:8px;margin:6px 0}
+.step button{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);font-size:22px;font-weight:900}
+.step output{flex:1;text-align:center;font-size:26px;font-weight:900;color:var(--gold)}
+.step .all{width:auto;padding:0 12px;font-size:14px}
+.lucky{background:linear-gradient(135deg,rgba(242,193,78,.28),rgba(201,150,30,.12));border:2px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(242,193,78,.5)}}
+.lucky h3{color:var(--gold);font-size:18px}
+.pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pk2 button{min-height:52px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid var(--gold);font-weight:900;font-size:16px;color:var(--gold)}
+.debt.l{color:var(--aink);background:var(--gold);border-color:var(--gold);animation:glow 1.4s infinite}
+.helper{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:1px solid rgba(201,138,74,.55);border-radius:14px;padding:7px 10px;text-align:start;width:100%}
+.helper[hidden]{display:none}
+.helper .hc{width:34px;height:34px;border-radius:50%;flex:none;position:relative}
+.helper .hc.fl{animation:hflip .5s ease-out}
+@keyframes hflip{0%{transform:rotateX(0) translateY(0)}50%{transform:rotateX(540deg) translateY(-8px)}100%{transform:rotateX(720deg) translateY(0)}}
+.helper .hi{flex:1;min-width:0}
+.helper b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.helper small{display:block;font-size:11.5px;color:var(--mut);font-weight:700}
+.helper .md{display:flex;gap:3px;margin-top:3px}.helper .md i{width:14px;height:6px;border-radius:99px;background:rgba(0,0,0,.4)}
+.helper .md i.on{background:#c98a4a}.helper .md i.s{background:var(--gold)}.helper .md em{width:6px}
+.helper .earn{font-weight:900;color:var(--gold);font-size:15px;flex:none;text-align:right}
+.helper .earn small{color:var(--mut);font-size:11px}
+.helper .last{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
+.helper .last.w{background:var(--good)}.helper .last.l{background:var(--bad)}
+.wallet b.up{animation:up .5s}
+@keyframes up{40%{transform:scale(1.15);color:#fff}}
+.achpop{position:fixed;left:50%;top:calc(10px + var(--st));z-index:40;width:min(92%,400px);transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#f2c14e 55%,#c9961e);color:#2b1d00;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.35) inset;pointer-events:none}
+.achpop.on{transform:translate(-50%,0)}
+.achpop .ai{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
+.achpop .ai svg{width:30px;height:30px}
+.achpop small{display:block;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.achpop b{display:block;font-size:17px;font-weight:900;line-height:1.15}
+.achpop em{display:block;font-style:normal;font-size:13px;font-weight:700}
+.ach{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.ach .ai{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.06);color:var(--mut)}
+.ach .ai svg{width:26px;height:26px}
+.ach.on{border-color:rgba(242,193,78,.6)}.ach.on .ai{background:linear-gradient(180deg,#ffe08a,#c9961e);color:#2b1d00}
+.ach>div{flex:1;min-width:0}.ach b{display:block;font-size:15px}.ach small{display:block;color:var(--mut);font-size:12.5px}
+.ach .pb{height:6px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}.ach .pb i{display:block;height:100%;background:var(--gold)}
+.ach .rw{font-size:12px;font-weight:900;color:var(--good);flex:none}
+.clover{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid rgba(63,191,106,.45);border-radius:16px;padding:12px;margin-bottom:12px}
+.clover svg{width:92px;height:92px;flex:none}
+.clover b{font-size:30px;font-weight:900;color:#5ee08a;display:block;line-height:1}
+.clover small{color:var(--mut);font-size:13px;display:block}
+.wallet .lk{display:inline-flex;align-items:center;gap:3px;color:#5ee08a;font-weight:900}
+.wallet .lk svg{width:13px;height:13px}
+.ib .badge{position:absolute;top:-5px;right:-5px;background:var(--a2);color:var(--aink);font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px}
+.ib{position:relative}
+.offer{background:linear-gradient(135deg,rgba(255,107,107,.18),rgba(242,193,78,.14));border:2px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px}
+.offer h3{color:var(--gold);font-size:18px}
+.offer .fine{font-size:10.5px;color:#8fa79b;margin-top:6px;line-height:1.3;font-style:italic}
+.res.luck{color:#5ee08a}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.rates button{min-height:46px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid var(--line);font-weight:900;font-size:15px}
+.rates button small{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
+.rates button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.06)}
+.intro{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.intro[hidden]{display:none}
+.ibox{width:100%;max-width:420px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:92%;overflow-y:auto}
+.ibox .art{height:96px;display:grid;place-items:center;margin-bottom:6px}
+.ibox .art svg{width:84px;height:84px}
+.ibox .art .mc2{width:70px;height:70px;border-radius:50%}
+.ibox small.st{display:block;text-align:center;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.ibox h2{text-align:center;font-size:23px;font-weight:900;color:var(--gold);margin:2px 0 8px}
+.ibox ul{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:7px}
+.ibox li{display:flex;gap:9px;font-size:14.5px;line-height:1.35}
+.ibox li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px}
+.idots{display:flex;justify-content:center;gap:6px;margin:4px 0 12px}
+.idots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:width .2s}
+.idots i.on{width:22px;background:var(--gold)}
+.inav{display:flex;gap:8px}.inav .btn{margin:0}
+.iskip{display:block;margin:10px auto 0;color:var(--mut);font-size:13.5px;font-weight:700;min-height:36px;padding:0 12px}
+.rules h3{color:var(--gold);font-size:15px;margin:12px 0 4px}.rules p,.rules li{font-size:14px;color:#dbe8e0}.rules ul{padding-left:18px}.rules li{margin:3px 0}
+
+.toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translateX(-50%);width:min(92%,420px);z-index:30;background:var(--toast);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .3s both;pointer-events:none}
+.toast b{display:block;font-size:14.5px}.toast small{color:var(--mut);font-size:13px}
+.toast.good{border-color:var(--good)}.toast.bad{border-color:var(--bad)}.toast.gold{border-color:var(--gold)}
+.toast.out{animation:tout .25s both}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tout{to{opacity:0;transform:translate(-50%,-10px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-height:680px){.go,.blow{min-height:54px}.go{font-size:19px}.pk{min-height:44px}.ac{min-height:46px}.ck .mc{width:28px;height:28px}.prog{padding:6px 10px}}
+</style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -241,6 +475,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="ib" id="bAch" aria-label="Conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9 17h6"/></svg><span class="badge" id="achBadge">0</span></button>
   <button class="ib" id="bTema" aria-label="Cores do jogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.7-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg></button>
   <button class="ib" id="bSnd" aria-label="Som ligado"><svg id="sndIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
+  <button class="ib" id="bReset" aria-label="Recomeçar do zero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
   <button class="ib" id="bHelp" aria-label="Como jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
  </div>
  <div class="debts" id="debts"></div>
@@ -258,7 +493,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="pk" id="pCara" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="9.3" cy="10.5" r=".9" fill="currentColor"/><circle cx="14.7" cy="10.5" r=".9" fill="currentColor"/><path d="M8.8 14.2q3.2 2.6 6.4 0" stroke-linecap="round"/></svg>CARA</button>
   <button class="pk" id="pCoroa" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 17l-1-9 5 4 4-6 4 6 5-4-1 9z"/><path d="M4 20h16"/></svg>COROA</button>
  </div>
- <button class="go" id="go">JOGAR<small id="goSub"></small></button>
+ <div class="gorow"><button class="go" id="go">JOGAR<small id="goSub"></small></button>
+ <button class="blow" id="blow" aria-label="Assoprar a moeda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>Assoprar<small id="blowSub">esquenta a sorte</small></button></div>
  <div class="acts">
   <button class="ac" id="bBank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg>Banco</button>
   <button class="ac" id="bAg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a5 5 0 0 0-5 5v2h10V8a5 5 0 0 0-5-5z"/><path d="M5 10h14l-1 4H6zM8 14l-1 7M16 14l1 7"/></svg>Agiota</button>
@@ -329,7 +565,7 @@ const COLS=['#f2c14e','#5ee08a','#7fd3ec','#ff9d9d','#c9b5ff','#ffb340'];
 /* ============ ESTADO ============ */
 const $=s=>document.querySelector(s);
 const KEY='coc_simples_v1';
-const fresh=()=>({s:0,j:0,coin:0,owned:[true,false,false,false],pick:'cara',streak:0,ferro:0,bank:null,ag:null,req:null,friends:[],nextFr:FR.every,dep:null,luck:null,help:null,hot:0,agOffer:null,offerCd:0,mute:false,st:{t:0,h:0,best:0,bonus:0}});
+const fresh=()=>({s:0,j:0,coin:0,owned:[true,false,false,false],pick:'cara',streak:0,ferro:0,bank:null,ag:null,req:null,friends:[],nextFr:FR.every,dep:null,luck:null,help:null,hot:0,blow:null,agOffer:null,offerCd:0,mute:false,st:{t:0,h:0,best:0,bonus:0}});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(MKEY,JSON.stringify(MT))}catch(e){}};
 const rnd=()=>{if(window.__testRnd)return window.__testRnd();try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
@@ -396,7 +632,7 @@ function play(face){
   S.s+=gain}
  else{S.streak=0;if(c.val>0)S.s=Math.max(0,S.s-c.val)}
  S.hot=win?(S.hot||0)+1:0;if(S.hot>MT.bestHot)MT.bestHot=S.hot;
- S.j++;tick();checkAch();return {win,gain,msgs,loss:win?0:c.val}}
+ if(c.id!=='ferro'){S.j++;tick()}checkAch();return {win,gain,msgs,loss:win?0:c.val}}
 
 function tick(){
  // Banco: depois do prazo, cobra sozinho quando você tiver saldo; cada jogada atrasada soma 1 de multa
@@ -480,6 +716,7 @@ function render(){
  if(c.id==='ferro')p=`<div class="pl"><span>4 acertos = +1</span><div class="dots f">${[0,1,2,3].map(i=>`<i class="${i<S.ferro?'on':''}"></i>`).join('')}</div><em>${S.ferro}/4</em></div>`+p;
  $('#prog').innerHTML=p;renderHelper(false);
  $('#pCara').setAttribute('aria-pressed',S.pick==='cara');$('#pCoroa').setAttribute('aria-pressed',S.pick==='coroa');
+ {const bw=$('#blow'),bs=$('#blowSub');bw.disabled=busy||!!S.blow;bw.classList.toggle('hot',!!(S.blow&&S.blow.p));bs.textContent=S.blow?(S.blow.p?`+${String(S.blow.p).replace('.',',')}% sorte`:'esfriou…'):'esquenta a sorte'}
  $('#goSub').textContent=c.val?(S.s>=c.val?`acerta +${c.val} · erra −${c.val}`:`precisa de ${c.val} moedas para jogar`):'grátis · nunca perde moedas';
  $('#go').disabled=busy;
  const dot=(id,cls)=>{const b=$(id);let e=b.querySelector('.dot');if(!cls){e&&e.remove();return}if(!e){e=document.createElement('i');b.appendChild(e)}e.className='dot '+cls};
@@ -491,13 +728,20 @@ function result(cls,a,b){const r=$('#res');r.className='res '+cls;r.innerHTML=`$
 function shake(){if(RM.matches)return;const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 
 let busy=false;
+/* Assoprar: 1 vez por jogada. 55% de chance de esquentar (+0,5%, +1% ou +1,5% de sorte só na próxima jogada) */
+const BLOW={ok:.55,vals:[[.5,.45],[1,.35],[1.5,.2]]};
+function assoprar(){if(busy||S.blow)return;let p=0;if(rnd()<BLOW.ok){let r=rnd();for(const[v,w]of BLOW.vals){if(r<w){p=v;break}r-=w}if(!p)p=.5}
+ S.blow={p};const w=$('#cw');w.classList.remove('puff');void w.offsetWidth;w.classList.add('puff');
+ if(p){tone(500,.12,'sine',.06);tone(750+p*200,.18,'triangle',.07,.1);buzz(20);if(p>=1.5)FX.burst(['#f2c14e','#ffe08a','#fff6c8'],14,.6)}else{tone(260,.2,'sine',.05)}
+ render()}
+function resetar(){open('Recomeçar do zero?','<div class="warn">Você perde todas as moedas, dívidas, depósitos e moedas compradas. As conquistas e a cor do jogo continuam.</div><button class="btn r" id="y">Sim, recomeçar</button><button class="btn s" id="n">Cancelar</button>',bb=>{bb.querySelector('#y').onclick=()=>{const m=S.mute;S=fresh();S.mute=m;drawCoin();close();render();toast('gold','Jogo novo','Comece com a sua moeda de ferro')};bb.querySelector('#n').onclick=close})}
 async function jogar(){if(busy)return;if(S.coin===0&&S.help){toast('bad','A moeda de ferro está com o ajudante','Escolha outra moeda para jogar');return}const c=COINS[S.coin];
  if(c.val&&S.s<c.val){toast('bad','Moedas insuficientes',`A ${c.n} precisa de ${c.val} moedas por jogada. Use o Ferro ou peça ao Banco.`);SND.alarm();return}
  busy=true;render();$('#res').classList.remove('on');
- let face=rnd()<.5?'cara':'coroa',lucky=false;if(face!==S.pick&&rnd()<myLuck()/100){face=S.pick;lucky=true}
+ const bl=S.blow?S.blow.p:0;S.blow=null;let face=rnd()<.5?'cara':'coroa',lucky=false;if(face!==S.pick&&rnd()<(myLuck()+bl)/100){face=S.pick;lucky=true}
  await flip(face);if(lucky&&!RM.matches){await flipAgain()}const r=play(face),fn=face==='cara'?'CARA':'COROA';
  if(r.win&&lucky)cnt('luckSaves');
- if(r.win&&lucky){result('luck',`SORTE! ${fn} +${r.gain}`,`O trevo virou a moeda${r.msgs.length?' · '+r.msgs.join(' · '):''}`);SND.bonus();buzz([20,40,20,40,80]);FX.burst(['#3fbf6a','#5ee08a','#9df0b8','#f2c14e'],50,1.2)}
+ if(r.win&&lucky){result('luck',`SORTE! ${fn} +${r.gain}`,`${bl&&!myLuck()?'O sopro':'A sorte'} virou a moeda${r.msgs.length?' · '+r.msgs.join(' · '):''}`);SND.bonus();buzz([20,40,20,40,80]);FX.burst(['#3fbf6a','#5ee08a','#9df0b8','#f2c14e'],50,1.2)}
  else if(r.win){if(r.msgs.length){result('bonus',`${fn}! +${r.gain}`,r.msgs.join(' · '));SND.bonus();buzz([20,40,20,40,80]);FX.burst(COLS_FX[c.id].concat(['#f2c14e']),55,1.25)}
   else{result('win',`${fn}! ${r.gain?'+'+r.gain:'Acertou'}`,c.id==='ferro'?`Barra ${S.ferro}/4 · sequência ${S.streak}/4`:`Sequência ${S.streak}/${c.seq}`);SND.win();buzz(25);FX.burst(COLS_FX[c.id],24,.9)}}
  else{result('lose',`${fn}. ${r.loss?'−'+r.loss:'Errou'}`,c.val?'A sequência zerou':'O Ferro não perde moedas · sequência zerou');SND.lose();buzz(70);if(r.loss)shake()}
@@ -583,11 +827,12 @@ function amigos(){const R=S.req,H=S.help;
 
 function ajuda(){open('Como jogar',`<div class="rules"><p>Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>. Junte moedas para comprar moedas melhores.</p>
  <h3>As moedas</h3><ul>
- <li><b>Ferro enferrujado</b> (sua, grátis): a cada 4 acertos ganha 1 moeda. Acertou 4 seguidas: +1 extra. Nunca perde moedas.</li>
+ <li><b>Ferro enferrujado</b> (sua, grátis): a cada 4 acertos ganha 1 moeda. Acertou 4 seguidas: +1 extra. Nunca perde moedas. Jogadas com o Ferro <b>não passam os prazos</b> (dívidas, depósitos, amigos).</li>
  <li><b>Prata</b> (custa 15): +1 por acerto. 5 seguidas: +2.</li>
  <li><b>Ouro</b> (custa 50): +5 por acerto. 5 seguidas: +10.</li>
  <li><b>Platina</b> (custa 100): +15 por acerto. 5 seguidas: +50.</li></ul>
  <p>Com Prata, Ouro e Platina, errar tira o mesmo valor do acerto. Errou, a sequência volta a zero. Trocar de moeda também zera a sequência.</p>
+ <h3>Assoprar a moeda</h3><p>Antes de jogar, toque em <b>Assoprar</b> (uma vez por jogada). Em ${Math.round(BLOW.ok*100)}% das vezes a moeda esquenta e ganha de +0,5% a +1,5% de sorte só na próxima jogada. Nas outras, ela esfria e não muda nada.</p>
  <h3>Conquistas e Trevo da Sorte</h3><p>Ganhe conquistas no troféu do topo. Cada moeda nova dá uma folha de sorte (Prata +2%, Ouro +3%, Platina +5%); com as 3 você ganha a 4ª folha (+5%). A sorte é a chance de a moeda quicar de novo e virar para o seu lado quando você ia errar.</p>
  <h3>Banco</h3><p>Pegue ${BANK.take}, devolva ${BANK.back} em ${BANK.term} jogadas. Atrasou: +1 de dívida por jogada, e ele cobra sozinho quando você tiver as moedas.</p>
  <h3>Depósito no Banco</h3><p>Escolha um prazo: ${DEP.plans.map(q=>`${q.n} (${q.t} jogadas, +${Math.round(q.r*100)}%)`).join(', ')}. No fim, o dinheiro volta sozinho com os juros. Sacar antes: perde os juros e paga ${Math.round(DEP.fee*100)}% de taxa. Rara rodada da sorte: acertou, os juros dobram; errou, caem pela metade.</p>
@@ -597,17 +842,17 @@ function ajuda(){open('Como jogar',`<div class="rules"><p>Escolha <b>CARA</b> ou
  <h3>Oferecer empréstimo</h3><p>Em Amigos, ofereça de 1 a ${OFR.max} moedas a 20%, 40%, 60% ou 100% de juros, com prazo de ${OFR.term} jogadas. Juro alto: menos gente aceita e mais gente dá calote. Depois de cada oferta, espere ${OFR.cd} jogadas.</p>
  <h3>Amigos</h3><p>De vez em quando alguém pede moedas. Empreste e receba com lucro — mas os “enrolados” às vezes somem.</p>
  <h3>Seus números</h3><p>Jogadas: ${S.st.t} · acertos: ${S.st.t?Math.round(S.st.h/S.st.t*100):0}% · maior sequência: ${S.st.best} · bônus ganhos: ${S.st.bonus}</p></div>
- <button class="btn" id="seeIntro">Ver a introdução de novo</button><button class="btn s" id="reset">Recomeçar do zero</button>`,b=>{b.querySelector('#seeIntro').onclick=()=>{close();intro(0)};b.querySelector('#reset').onclick=()=>open('Recomeçar?','<div class="warn">Você perde todas as moedas, dívidas e moedas compradas.</div><button class="btn r" id="y">Sim, recomeçar</button><button class="btn s" id="n">Cancelar</button>',bb=>{bb.querySelector('#y').onclick=()=>{const m=S.mute;S=fresh();S.mute=m;drawCoin();close();render();toast('gold','Jogo novo','Comece com a sua moeda de ferro')};bb.querySelector('#n').onclick=ajuda})})}
+ <button class="btn" id="seeIntro">Ver a introdução de novo</button><button class="btn s" id="reset">Recomeçar do zero</button>`,b=>{b.querySelector('#seeIntro').onclick=()=>{close();intro(0)};b.querySelector('#reset').onclick=resetar})}
 
 /* ============ AVISO INICIAL ============ */
 const LEAF_ICON=`<svg viewBox="-34 -34 68 68"><path d="M0 2Q4 16 12 26" stroke="#3a8a52" stroke-width="3" fill="none" stroke-linecap="round"/>${['#d9dfe4','#f2c14e','#bcd2ea','#3fbf6a'].map((c,i)=>`<path d="M0 0C-3-4-13-9-12-19C-11-26-3-27 0-21C3-27 11-26 12-19C13-9 3-4 0 0Z" transform="rotate(${i*90})" fill="${c}"/>`).join('')}</svg>`;
 const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const INTRO=[
- {t:'Bem-vindo ao Cara ou Coroa',art:'<span class="mc2 m-ferro"></span>',li:['Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>.','Você começa com a <b>moeda de ferro enferrujado</b>: é grátis e nunca tira moedas.','No Ferro, a cada 4 acertos você ganha 1 moeda, e 4 acertos seguidos dão +1.']},
+ {t:'Bem-vindo ao Cara ou Coroa',art:'<span class="mc2 m-ferro"></span>',li:['Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>.','Você começa com a <b>moeda de ferro enferrujado</b>: é grátis e nunca tira moedas.','No Ferro, a cada 4 acertos você ganha 1 moeda, e 4 acertos seguidos dão +1. Jogar com ele <b>não passa os prazos</b>.','Toque em <b>Assoprar</b> antes de jogar: às vezes a moeda esquenta e ganha até +1,5% de sorte.']},
  {t:'Moedas melhores',art:'<span style="display:flex;gap:6px"><span class="mc2 m-prata" style="width:46px;height:46px"></span><span class="mc2 m-ouro" style="width:46px;height:46px"></span><span class="mc2 m-plat" style="width:46px;height:46px"></span></span>',li:['Compre moedas no topo: <b>Prata</b> (15), <b>Ouro</b> (50) e <b>Platina</b> (100).','Elas pagam +1, +5 e +15 por acerto — mas errar tira o mesmo valor.','Acerte <b>5 seguidas</b> para ganhar bônus. Errar ou trocar de moeda zera a sequência.']},
  {t:'Banco',art:ICO('<path d="M3 10l9-6 9 6zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/>'),li:['<b>Empréstimo:</b> pegue 10 e devolva 12 em 10 jogadas. Atrasou, a dívida sobe.','<b>Depósito:</b> guarde moedas e receba com juros no fim do prazo (até +50%). Sacar antes tem taxa.','Às vezes, raramente, aparece a rodada <b>“Estou com sorte”</b>, que pode dobrar os juros.']},
  {t:'Agiota',art:ICO('<path d="M12 3a5 5 0 0 0-5 5v2h10V8a5 5 0 0 0-5-5z"/><path d="M5 10h14l-1 4H6zM8 14l-1 7M16 14l1 7"/>'),li:['Dinheiro rápido: pegue 25 e devolva 40 em 6 jogadas.','Sem dinheiro quando ele vier cobrar? Ele leva a sua <b>melhor moeda</b>.','Às vezes ele aparece com <b>propostas especiais</b>. Leia as letras miúdas!']},
- {t:'Amigos e ajudante',art:ICO('<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>'),li:['Amigos pedem moedas emprestadas, e você também pode <b>oferecer</b> até 5 com o juro que quiser. Uns pagam, outros dão calote.','Com a Prata liberada, <b>contrate um ajudante</b> por 7: ele joga o seu Ferro sozinho e as moedas caem no seu saldo.','Só as <b>suas</b> jogadas contam para os prazos.']},
+ {t:'Amigos e ajudante',art:ICO('<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5"/>'),li:['Amigos pedem moedas emprestadas, e você também pode <b>oferecer</b> até 5 com o juro que quiser. Uns pagam, outros dão calote.','Com a Prata liberada, <b>contrate um ajudante</b> por 7: ele joga o seu Ferro sozinho e as moedas caem no seu saldo.','Só as <b>suas</b> jogadas com Prata, Ouro ou Platina contam para os prazos.']},
  {t:'Conquistas e Trevo da Sorte',art:LEAF_ICON,li:['Ganhe <b>conquistas</b> no troféu do topo. Elas ficam salvas para sempre.','Cada moeda nova dá uma <b>folha da sorte</b>. O trevo completo dá 15% de chance de a moeda virar para o seu lado quando você ia errar.','Dá para <b>emprestar o trevo</b> ao ajudante — mas aí você joga sem sorte.']},
  {t:'Tudo pronto!',art:ICO('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.7-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1" fill="var(--gold)"/><circle cx="10" cy="7" r="1" fill="var(--gold)"/><circle cx="14.5" cy="7" r="1" fill="var(--gold)"/>'),li:['Troque as <b>cores do jogo</b> no botão de paleta.','O jogo se salva sozinho no aparelho.','Esqueceu algo? Toque em <b>?</b> no topo para ver as regras ou rever este aviso.']}];
 let iPg=0;
@@ -627,6 +872,8 @@ $('#helper').onclick=()=>{SND.click();amigos()};
 $('#bTema').onclick=()=>{SND.click();temas()};
 $('#bAch').onclick=()=>{SND.click();conquistas()};
 $('#bHelp').onclick=()=>{SND.click();ajuda()};
+$('#bReset').onclick=()=>{SND.click();resetar()};
+$('#blow').onclick=assoprar;
 $('#bSnd').onclick=()=>{S.mute=!S.mute;render();SND.click()};
 $('#shX').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 addEventListener('keydown',e=>{if(!$('#intro').hidden){if(e.key==='ArrowRight')intro(iPg+1);if(e.key==='ArrowLeft')intro(iPg-1);if(e.key==='Escape')closeIntro();return}if(e.key==='Escape')close();if($('#ov').classList.contains('on'))return;if(e.key===' '||e.key==='Enter'){if(document.activeElement===document.body||document.activeElement===$('#go')){e.preventDefault();jogar()}}});
