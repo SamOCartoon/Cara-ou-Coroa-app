@@ -109,7 +109,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .blow:disabled{opacity:.6}
 .blow.hot:disabled{opacity:1}
 .wallet{min-width:0;overflow:hidden}.wallet>div{min-width:0}.wallet small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:400px){.top{gap:5px}.ib{width:38px}.wallet{gap:7px;padding:8px 9px}.wallet .ic{width:28px;height:28px}.wallet b{font-size:21px}}
+@media (max-width:400px){.top{gap:5px}.ib{width:38px}.wallet{gap:7px;padding:8px 9px}.wallet .ic{width:28px;height:28px}.wallet b{font-size:21px}.wallet small{font-size:11.5px}}
 .blow:active:not(:disabled){transform:translateY(2px)}
 .cw.puff{animation:puff .55s ease}
 @keyframes puff{30%{transform:scale(1.06) rotate(-6deg)}60%{transform:scale(.98) rotate(4deg)}}
@@ -200,6 +200,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .clover b{font-size:30px;font-weight:900;color:#5ee08a;display:block;line-height:1}
 .clover small{color:var(--mut);font-size:13px;display:block}
 .wallet .lk{display:inline-flex;align-items:center;gap:3px;color:#5ee08a;font-weight:900}
+.wallet{position:relative}.wallet .lkb{font-size:11px;line-height:1.1;background:rgba(0,0,0,.6);border:1px solid rgba(94,224,138,.5);border-radius:99px;padding:2px 5px 2px 3px;gap:1px}
 .wallet .lk svg{width:13px;height:13px}
 .ib .badge{position:absolute;top:-5px;right:-5px;background:var(--a2);color:var(--aink);font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px}
 .ib{position:relative}
@@ -211,6 +212,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rates button{min-height:46px;border-radius:12px;background:rgba(0,0,0,.3);border:2px solid var(--line);font-weight:900;font-size:15px}
 .rates button small{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
 .rates button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.06)}
+.goal{background:var(--card);border:1px solid rgba(242,193,78,.45);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.goal b{color:var(--gold)}.goal p{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
+.gbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),#fff2b0);border-radius:99px}
+.ib.zer{border-color:rgba(242,193,78,.8);box-shadow:0 0 12px rgba(242,193,78,.4)}.ib.zer svg{color:var(--gold)}
+.fimst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.fimst div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fimst small{display:block;font-size:11.5px;color:var(--mut);font-weight:700}.fimst b{font-size:18px;color:var(--gold)}
+.fimrec{text-align:center;font-weight:900;color:#5ee08a;margin:0 0 10px}
 .intro{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 .intro[hidden]{display:none}
 .ibox{width:100%;max-width:420px;background:var(--sheet);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:92%;overflow-y:auto}
@@ -471,7 +478,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div id="app">
  <div class="top">
-  <div class="wallet"><span class="ic"></span><div><small>Moedas<span id="luckTxt"></span></small><b class="num" id="saldo">0</b></div></div>
+  <div class="wallet"><span class="ic"></span><div><small><span id="lblM">Moedas</span><span id="luckTxt"></span></small><b class="num" id="saldo">0</b></div></div>
   <button class="ib" id="bAch" aria-label="Conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9 17h6"/></svg><span class="badge" id="achBadge">0</span></button>
   <button class="ib" id="bTema" aria-label="Cores do jogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.7-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg></button>
   <button class="ib" id="bSnd" aria-label="Som ligado"><svg id="sndIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
@@ -557,7 +564,7 @@ const TEMAS=[
  {id:'ouro',n:'Ouro Real',d:'Inspirado na moeda de ouro',g:['#5a2030','#33121b','#1e0a10'],a:'#f2c14e',coin:'m-ouro',meta:'#33121b'},
  {id:'plat',n:'Platina Glacial',d:'Inspirado na moeda de platina',g:['#22547a','#123250','#0a1f33'],a:'#bcd8f2',coin:'m-plat',meta:'#123250'}];
 const MKEY='coc_simples_meta';
-let MT;try{MT=Object.assign({ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0},JSON.parse(localStorage.getItem(MKEY)||'{}'))}catch(e){MT={ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0}}
+let MT;try{MT=Object.assign({ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0,tp:0},JSON.parse(localStorage.getItem(MKEY)||'{}'))}catch(e){MT={ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0}}
 MT.c=MT.c||{};
 const NAMES=['Zé','Dona Lurdes','Tonhão','Kátia','Biel','Seu Arlindo','Juninho','Dona Neide','Marquinho','Vó Cida'];
 const COLS=['#f2c14e','#5ee08a','#7fd3ec','#ff9d9d','#c9b5ff','#ffb340'];
@@ -624,10 +631,11 @@ const FX={ps:[],run:false,
 const COLS_FX={ferro:['#c98a4a','#b9a99a','#f2c14e'],prata:['#ffffff','#cfd6dc','#9aa4ad'],ouro:['#ffe08a','#f2c14e','#fff6c8'],plat:['#ffffff','#bcd2ea','#8fb0dc']};
 
 /* ============ REGRAS DO JOGO ============ */
+let blew=false;
 function play(face){
  const c=COINS[S.coin],win=face===S.pick;let gain=0,msgs=[];S.st.t++;cnt('throws');
  if(win){S.st.h++;S.streak++;S.st.best=Math.max(S.st.best,S.streak);gain=c.val;
-  if(c.id==='ferro'){S.ferro++;if(S.ferro>=4){S.ferro=0;gain+=1;cnt('ferroBars');msgs.push('Barra cheia: +1')}}
+  if(c.id==='ferro'){const add=blew?2:1;if(blew)msgs.push('Sopro: +25% da moeda');for(let k=0;k<add;k++){S.ferro++;if(S.ferro>=4){S.ferro=0;gain+=1;cnt('ferroBars');msgs.push('Barra cheia: +1')}}}
   if(S.streak>=c.seq){S.streak=0;gain+=c.bonus;if(c.id==='plat')cnt('platBonus');S.st.bonus++;msgs.push(`${c.seq} seguidas: +${c.bonus}`)}
   S.s+=gain}
  else{S.streak=0;if(c.val>0)S.s=Math.max(0,S.s-c.val)}
@@ -669,15 +677,27 @@ const myLuck=()=>S.help&&S.help.trevo?0:luckPct();
 const luckPct=()=>ACHS.reduce((t,a)=>t+(a.leaf&&MT.ach[a.id]?a.leaf:0),0);
 const PQ=[];let pOn=false;
 function grant(id){if(MT.ach[id])return;MT.ach[id]=Date.now();const a=ACHS.find(x=>x.id===id);PQ.push(a);if(!pOn)nextPop();save();
- if(['lprata','louro','lplat'].every(x=>MT.ach[x]))grant('trevo')}
+ if(['lprata','louro','lplat'].every(x=>MT.ach[x]))grant('trevo');goalCheck()}
 function nextPop(){const a=PQ.shift();if(!a){pOn=false;return}pOn=true;const el=$('#achpop');
  el.innerHTML=`<span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${a.col}" stroke="rgba(0,0,0,.3)"/></svg>`:TROPHY}</span><span><small>Conquista desbloqueada!</small><b>${esc(a.n)}</b><em>${a.leaf?`+${a.leaf}% de sorte · trevo com ${luckPct()}%`:esc(a.d)}</em></span>`;
  [784,988,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.08));buzz([30,40,30,40,90]);
  requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{el.classList.remove('on');setTimeout(nextPop,500)},3200);render()}
+function achN(){return ACHS.filter(a=>MT.ach[a.id]).length}
+function goalCheck(){const n=achN();if(n===ACHS.length-1&&!MT.last1){MT.last1=1;save();setTimeout(()=>toast('gold','Falta só 1 conquista!','Abra o troféu para ver qual é'),3800)}
+ if(n>=ACHS.length&&!MT.done){MT.done={tp:MT.tp||0,j:cnt0('throws')};const r=MT.rec;if(!r||MT.done.tp<r.tp){MT.rec={tp:MT.done.tp,j:MT.done.j};MT.done.novo=1}MT.zeros=(MT.zeros||0)+1;save();render();const w=()=>{if(pOn||busy)setTimeout(w,600);else fim()};setTimeout(w,800)}}
+const cnt0=k=>(MT.c&&MT.c[k])||0;
+function fmtT(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}h ${m}min`:m?`${m}min ${x}s`:`${x}s`}
+function fim(){const d=MT.done;if(!d)return;close();FX.burst(['#f2c14e','#ffe08a','#fff6c8','#5ee08a','#3fbf6a'],90,1.6);setTimeout(()=>FX.burst(['#f2c14e','#ffe08a','#ffffff'],70,1.3),700);
+ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.13,i*.13));buzz([40,60,40,60,40,60,200]);
+ $('#ibox').innerHTML=`<div class="art">${cloverSvg()}</div><small class="st">Objetivo concluído</small><h2 id="iT">Você zerou o Cara ou Coroa!</h2><p style="text-align:center;color:var(--mut);margin:4px 0 0">Todas as ${ACHS.length} conquistas desbloqueadas.</p>
+ <div class="fimst"><div><small>Tempo de jogo</small><b>${fmtT(d.tp)}</b></div><div><small>Jogadas</small><b>${d.j.toLocaleString('pt-BR')}</b></div><div><small>Acertos</small><b>${S.st.h.toLocaleString('pt-BR')}</b></div><div><small>Maior sequência</small><b>${MT.bestHot||0}</b></div><div><small>Moedas agora</small><b>${S.s.toLocaleString('pt-BR')}</b></div><div><small>Vezes que zerou</small><b>${MT.zeros||1}</b></div></div>
+ ${d.novo?'<p class="fimrec">Novo recorde de tempo!</p>':MT.rec?`<p class="fimrec" style="color:var(--mut)">Recorde: ${fmtT(MT.rec.tp)}</p>`:''}
+ <div class="inav"><button class="btn s" id="fRe">Recomeçar do zero</button><button class="btn" id="fOk">Continuar jogando</button></div>`;
+ $('#intro').hidden=false;$('#fOk').onclick=()=>{SND.click();$('#intro').hidden=true};$('#fRe').onclick=()=>{$('#intro').hidden=true;resetar()}}
 function checkAch(){for(const a of ACHS)if(a.goal&&a.val()>=a.goal)grant(a.id)}
 function conquistas(){const n=ACHS.filter(a=>MT.ach[a.id]).length;
- open('Conquistas',`<div class="clover">${cloverSvg()}<div><small>Trevo da Sorte</small><b>${luckPct()}%</b><small>Chance de a moeda quicar de novo e virar para o seu lado quando você ia errar. Cada moeda nova dá uma folha; com as 3, ganha a 4ª.</small></div></div><p style="color:var(--mut);font-size:13px;margin:0 0 8px">${n} de ${ACHS.length} conquistas</p>`+
- [1,2,3,4].map(ci=>`<h3 style="font-size:14px;color:var(--gold);margin:12px 0 6px">${CATS[ci]} · ${ACHS.filter(a=>a.cat===ci&&MT.ach[a.id]).length}/${ACHS.filter(a=>a.cat===ci).length}</h3>`+ACHS.filter(a=>a.cat===ci).map(a=>{const on=MT.ach[a.id],v=a.goal?Math.min(a.goal,a.val()):0;return `<div class="ach ${on?'on':''}"><span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${on?a.col:'none'}" stroke="currentColor" stroke-width="2"/></svg>`:TROPHY}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}${on?' · '+new Date(on).toLocaleDateString('pt-BR'):''}</small>${a.goal&&!on?`<div class="pb"><i style="width:${v/a.goal*100}%"></i></div><small>${v}/${a.goal}</small>`:''}</div>${a.leaf?`<span class="rw">+${a.leaf}%</span>`:''}</div>`}).join('')).join(''),null,conquistas)}
+ const zr=MT.done;open('Conquistas',`<div class="goal"><p>${zr?'<b>Jogo zerado!</b> Você completou o objetivo.':`<b>Objetivo:</b> desbloquear as ${ACHS.length} conquistas para zerar o jogo.`}</p><div class="gbar"><i style="width:${Math.round(n/ACHS.length*100)}%"></i></div>${MT.rec?`<p style="margin:6px 0 0;font-size:12.5px;color:var(--mut)">Recorde: ${fmtT(MT.rec.tp)} · ${MT.rec.j.toLocaleString('pt-BR')} jogadas</p>`:''}${zr?'<button class="btn s" id="seeFim" style="margin-top:8px">Ver tela final</button>':''}</div><div class="clover">${cloverSvg()}<div><small>Trevo da Sorte</small><b>${luckPct()}%</b><small>Chance de a moeda quicar de novo e virar para o seu lado quando você ia errar. Cada moeda nova dá uma folha; com as 3, ganha a 4ª.</small></div></div><p style="color:var(--mut);font-size:13px;margin:0 0 8px">${n} de ${ACHS.length} conquistas</p>`+
+ [1,2,3,4].map(ci=>`<h3 style="font-size:14px;color:var(--gold);margin:12px 0 6px">${CATS[ci]} · ${ACHS.filter(a=>a.cat===ci&&MT.ach[a.id]).length}/${ACHS.filter(a=>a.cat===ci).length}</h3>`+ACHS.filter(a=>a.cat===ci).map(a=>{const on=MT.ach[a.id],v=a.goal?Math.min(a.goal,a.val()):0;return `<div class="ach ${on?'on':''}"><span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${on?a.col:'none'}" stroke="currentColor" stroke-width="2"/></svg>`:TROPHY}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}${on?' · '+new Date(on).toLocaleDateString('pt-BR'):''}</small>${a.goal&&!on?`<div class="pb"><i style="width:${v/a.goal*100}%"></i></div><small>${v}/${a.goal}</small>`:''}</div>${a.leaf?`<span class="rw">+${a.leaf}%</span>`:''}</div>`}).join('')).join(''),b=>{const f=b.querySelector('#seeFim');if(f)f.onclick=fim},conquistas)}
 
 /* ============ CORES DO JOGO ============ */
 function aplicarTema(id){const t=TEMAS.find(x=>x.id===id)||TEMAS[0];if(t.id==='verde')document.documentElement.removeAttribute('data-tema');else document.documentElement.setAttribute('data-tema',t.id);document.querySelector('meta[name=theme-color]').setAttribute('content',t.meta)}
@@ -702,7 +722,7 @@ setInterval(helperTick,HELP.ms);
 /* ============ TELA ============ */
 function render(){
  if(S.s>(MT.c.bestSaldo||0)){MT.c.bestSaldo=S.s;if(S.s>=500)setTimeout(checkAch,50)}
- $('#saldo').textContent=S.s.toLocaleString('pt-BR');const lp=myLuck(),lent=S.help&&S.help.trevo;$('#luckTxt').innerHTML=lent?` · <span class="lk" style="color:var(--mut)">sem trevo</span>`:lp?` · <span class="lk"><svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="#5ee08a"/></svg>sorte ${lp}%</span>`:'';$('#achBadge').textContent=ACHS.filter(a=>MT.ach[a.id]).length+'/'+ACHS.length;
+ $('#saldo').textContent=S.s.toLocaleString('pt-BR');const lp=myLuck(),lent=S.help&&S.help.trevo;$('#lblM').hidden=!!(lent||lp);$('#luckTxt').innerHTML=lent?`<span class="lk lkb" style="color:var(--mut)">sem trevo</span>`:lp?`<span class="lk lkb"><svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="#5ee08a"/></svg>${lp}%</span>`:'';$('#achBadge').textContent=MT.done?'Zerado':ACHS.filter(a=>MT.ach[a.id]).length+'/'+ACHS.length;$('#bAch').classList.toggle('zer',!!MT.done);
  const c=COINS[S.coin],d=[];
  if(S.bank)d.push(S.j>S.bank.due?`<span class="debt b">Banco: deve ${S.bank.owe} · atrasado</span>`:`<span class="debt ${S.bank.due-S.j<=2?'w':''}">Banco: deve ${S.bank.owe} · ${S.bank.due-S.j+1} jogadas</span>`);
  if(S.ag)d.push(`<span class="debt ${S.ag.secret==null&&S.ag.due-S.j<=1?'b':'w'}">Agiota: deve ${S.ag.owe} · ${S.ag.secret!=null?'prazo ?':(S.ag.due-S.j+1)+' jogadas'}</span>`);
@@ -728,22 +748,23 @@ function result(cls,a,b){const r=$('#res');r.className='res '+cls;r.innerHTML=`$
 function shake(){if(RM.matches)return;const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 
 let busy=false;
+setInterval(()=>{if(!document.hidden&&!MT.done){MT.tp=(MT.tp||0)+1;if(MT.tp%10===0)save()}},1000);
 /* Assoprar: 1 vez por jogada. 55% de chance de esquentar (+0,5%, +1% ou +1,5% de sorte só na próxima jogada) */
 const BLOW={ok:.55,vals:[[.5,.45],[1,.35],[1.5,.2]]};
 function assoprar(){if(busy||S.blow)return;let p=0;if(rnd()<BLOW.ok){let r=rnd();for(const[v,w]of BLOW.vals){if(r<w){p=v;break}r-=w}if(!p)p=.5}
  S.blow={p};const w=$('#cw');w.classList.remove('puff');void w.offsetWidth;w.classList.add('puff');
  if(p){tone(500,.12,'sine',.06);tone(750+p*200,.18,'triangle',.07,.1);buzz(20);if(p>=1.5)FX.burst(['#f2c14e','#ffe08a','#fff6c8'],14,.6)}else{tone(260,.2,'sine',.05)}
  render()}
-function resetar(){open('Recomeçar do zero?','<div class="warn">Você perde todas as moedas, dívidas, depósitos e moedas compradas. Também zera <b>todas as conquistas</b>, os contadores e as folhas da sorte. Só a cor do jogo continua.</div><button class="btn r" id="y">Sim, recomeçar</button><button class="btn s" id="n">Cancelar</button>',bb=>{bb.querySelector('#y').onclick=()=>{const m=S.mute;S=fresh();S.mute=m;MT={ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0,intro:1,tema:MT.tema};PQ.length=0;save();drawCoin();close();render();toast('gold','Jogo novo','Comece com a sua moeda de ferro')};bb.querySelector('#n').onclick=close})}
+function resetar(){open('Recomeçar do zero?','<div class="warn">Você perde todas as moedas, dívidas, depósitos e moedas compradas. Também zera <b>todas as conquistas</b>, os contadores e as folhas da sorte. Só a cor do jogo e o seu recorde para zerar continuam.</div><button class="btn r" id="y">Sim, recomeçar</button><button class="btn s" id="n">Cancelar</button>',bb=>{bb.querySelector('#y').onclick=()=>{const m=S.mute;S=fresh();S.mute=m;MT={ach:{},c:{},hires:0,agPaid:0,bankPaid:0,bestHot:0,tp:0,intro:1,tema:MT.tema,rec:MT.rec,zeros:MT.zeros};PQ.length=0;save();drawCoin();close();render();toast('gold','Jogo novo','Comece com a sua moeda de ferro')};bb.querySelector('#n').onclick=close})}
 async function jogar(){if(busy)return;if(S.coin===0&&S.help){toast('bad','A moeda de ferro está com o ajudante','Escolha outra moeda para jogar');return}const c=COINS[S.coin];
  if(c.val&&S.s<c.val){toast('bad','Moedas insuficientes',`A ${c.n} precisa de ${c.val} moedas por jogada. Use o Ferro ou peça ao Banco.`);SND.alarm();return}
  busy=true;render();$('#res').classList.remove('on');
- const bl=S.blow?S.blow.p:0;S.blow=null;let face=rnd()<.5?'cara':'coroa',lucky=false;if(face!==S.pick&&rnd()<(myLuck()+bl)/100){face=S.pick;lucky=true}
+ const bl=S.blow?S.blow.p:0;blew=!!S.blow;S.blow=null;let face=rnd()<.5?'cara':'coroa',lucky=false;if(face!==S.pick&&rnd()<(myLuck()+bl)/100){face=S.pick;lucky=true}
  await flip(face);if(lucky&&!RM.matches){await flipAgain()}const r=play(face),fn=face==='cara'?'CARA':'COROA';
  if(r.win&&lucky)cnt('luckSaves');
  if(r.win&&lucky){result('luck',`SORTE! ${fn} +${r.gain}`,`${bl&&!myLuck()?'O sopro':'A sorte'} virou a moeda${r.msgs.length?' · '+r.msgs.join(' · '):''}`);SND.bonus();buzz([20,40,20,40,80]);FX.burst(['#3fbf6a','#5ee08a','#9df0b8','#f2c14e'],50,1.2)}
- else if(r.win){if(r.msgs.length){result('bonus',`${fn}! +${r.gain}`,r.msgs.join(' · '));SND.bonus();buzz([20,40,20,40,80]);FX.burst(COLS_FX[c.id].concat(['#f2c14e']),55,1.25)}
-  else{result('win',`${fn}! ${r.gain?'+'+r.gain:'Acertou'}`,c.id==='ferro'?`Barra ${S.ferro}/4 · sequência ${S.streak}/4`:`Sequência ${S.streak}/${c.seq}`);SND.win();buzz(25);FX.burst(COLS_FX[c.id],24,.9)}}
+ else if(r.win){if(r.msgs.length&&r.gain){result('bonus',`${fn}! +${r.gain}`,r.msgs.join(' · '));SND.bonus();buzz([20,40,20,40,80]);FX.burst(COLS_FX[c.id].concat(['#f2c14e']),55,1.25)}
+  else{result('win',`${fn}! ${r.gain?'+'+r.gain:'Acertou'}`,c.id==='ferro'?`${blew?'Sopro +25% · ':''}Barra ${S.ferro}/4 · sequência ${S.streak}/4`:`Sequência ${S.streak}/${c.seq}`);SND.win();buzz(25);FX.burst(COLS_FX[c.id],24,.9)}}
  else{result('lose',`${fn}. ${r.loss?'−'+r.loss:'Errou'}`,c.val?'A sequência zerou':'O Ferro não perde moedas · sequência zerou');SND.lose();buzz(70);if(r.loss)shake()}
  busy=false;render()}
 
@@ -825,14 +846,14 @@ function amigos(){const R=S.req,H=S.help;
   const l=b.querySelector('#lend');if(l)l.onclick=()=>{if(S.s<R.amt)return;S.s-=R.amt;S.friends.push({name:R.name,col:R.col,amt:R.amt,back:R.back,trust:R.trust,due:S.j+R.term});S.req=null;SND.coin();toast('gold',`Você emprestou ${R.amt} para ${R.name}`,`Ele promete devolver ${R.back}`);render();amigos()};
   const n=b.querySelector('#no');if(n)n.onclick=()=>{S.req=null;render();amigos()}},amigos)}
 
-function ajuda(){open('Como jogar',`<div class="rules"><p>Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>. Junte moedas para comprar moedas melhores.</p>
+function ajuda(){open('Como jogar',`<div class="rules"><p><b>Objetivo:</b> desbloquear as ${ACHS.length} conquistas para zerar o jogo. O progresso fica no troféu do topo, e o seu tempo para zerar vira recorde.</p><p>Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>. Junte moedas para comprar moedas melhores.</p>
  <h3>As moedas</h3><ul>
  <li><b>Ferro enferrujado</b> (sua, grátis): a cada 4 acertos ganha 1 moeda. Acertou 4 seguidas: +1 extra. Nunca perde moedas. Jogadas com o Ferro <b>não passam os prazos</b> (dívidas, depósitos, amigos).</li>
  <li><b>Prata</b> (custa 15): +1 por acerto. 5 seguidas: +2.</li>
  <li><b>Ouro</b> (custa 50): +5 por acerto. 5 seguidas: +10.</li>
  <li><b>Platina</b> (custa 100): +15 por acerto. 5 seguidas: +50.</li></ul>
  <p>Com Prata, Ouro e Platina, errar tira o mesmo valor do acerto. Errou, a sequência volta a zero. Trocar de moeda também zera a sequência.</p>
- <h3>Assoprar a moeda</h3><p>Antes de jogar, toque em <b>Assoprar</b> (uma vez por jogada). Em ${Math.round(BLOW.ok*100)}% das vezes a moeda esquenta e ganha de +0,5% a +1,5% de sorte só na próxima jogada. Nas outras, ela esfria e não muda nada.</p>
+ <h3>Assoprar a moeda</h3><p>Antes de jogar, toque em <b>Assoprar</b> (uma vez por jogada). Em ${Math.round(BLOW.ok*100)}% das vezes a moeda esquenta e ganha de +0,5% a +1,5% de sorte só na próxima jogada. Nas outras, ela esfria e não muda nada. <b>Com o Ferro</b>, acertar depois de assoprar enche <b>+25% a mais da barra</b> (conta como 2 acertos na barra).</p>
  <h3>Conquistas e Trevo da Sorte</h3><p>Ganhe conquistas no troféu do topo. Cada moeda nova dá uma folha de sorte (Prata +2%, Ouro +3%, Platina +5%); com as 3 você ganha a 4ª folha (+5%). A sorte é a chance de a moeda quicar de novo e virar para o seu lado quando você ia errar.</p>
  <h3>Banco</h3><p>Pegue ${BANK.take}, devolva ${BANK.back} em ${BANK.term} jogadas. Atrasou: +1 de dívida por jogada, e ele cobra sozinho quando você tiver as moedas.</p>
  <h3>Depósito no Banco</h3><p>Escolha um prazo: ${DEP.plans.map(q=>`${q.n} (${q.t} jogadas, +${Math.round(q.r*100)}%)`).join(', ')}. No fim, o dinheiro volta sozinho com os juros. Sacar antes: perde os juros e paga ${Math.round(DEP.fee*100)}% de taxa. Rara rodada da sorte: acertou, os juros dobram; errou, caem pela metade.</p>
@@ -848,7 +869,7 @@ function ajuda(){open('Como jogar',`<div class="rules"><p>Escolha <b>CARA</b> ou
 const LEAF_ICON=`<svg viewBox="-34 -34 68 68"><path d="M0 2Q4 16 12 26" stroke="#3a8a52" stroke-width="3" fill="none" stroke-linecap="round"/>${['#d9dfe4','#f2c14e','#bcd2ea','#3fbf6a'].map((c,i)=>`<path d="M0 0C-3-4-13-9-12-19C-11-26-3-27 0-21C3-27 11-26 12-19C13-9 3-4 0 0Z" transform="rotate(${i*90})" fill="${c}"/>`).join('')}</svg>`;
 const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const INTRO=[
- {t:'Bem-vindo ao Cara ou Coroa',art:'<span class="mc2 m-ferro"></span>',li:['Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>.','Você começa com a <b>moeda de ferro enferrujado</b>: é grátis e nunca tira moedas.','No Ferro, a cada 4 acertos você ganha 1 moeda, e 4 acertos seguidos dão +1. Jogar com ele <b>não passa os prazos</b>.','Toque em <b>Assoprar</b> antes de jogar: às vezes a moeda esquenta e ganha até +1,5% de sorte.']},
+ {t:'Bem-vindo ao Cara ou Coroa',art:'<span class="mc2 m-ferro"></span>',li:['<b>Objetivo:</b> desbloquear as <b>'+ACHS.length+' conquistas</b> para zerar o jogo. Veja o progresso no troféu do topo.','Escolha <b>CARA</b> ou <b>COROA</b> e toque em <b>JOGAR</b>.','Você começa com a <b>moeda de ferro enferrujado</b>: é grátis e nunca tira moedas.','No Ferro, a cada 4 acertos você ganha 1 moeda, e 4 acertos seguidos dão +1. Jogar com ele <b>não passa os prazos</b>.','Toque em <b>Assoprar</b> antes de jogar: às vezes a moeda esquenta e ganha até +1,5% de sorte. No Ferro, acertar depois de assoprar enche +25% a mais da barra.']},
  {t:'Moedas melhores',art:'<span style="display:flex;gap:6px"><span class="mc2 m-prata" style="width:46px;height:46px"></span><span class="mc2 m-ouro" style="width:46px;height:46px"></span><span class="mc2 m-plat" style="width:46px;height:46px"></span></span>',li:['Compre moedas no topo: <b>Prata</b> (15), <b>Ouro</b> (50) e <b>Platina</b> (100).','Elas pagam +1, +5 e +15 por acerto — mas errar tira o mesmo valor.','Acerte <b>5 seguidas</b> para ganhar bônus. Errar ou trocar de moeda zera a sequência.']},
  {t:'Banco',art:ICO('<path d="M3 10l9-6 9 6zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/>'),li:['<b>Empréstimo:</b> pegue 10 e devolva 12 em 10 jogadas. Atrasou, a dívida sobe.','<b>Depósito:</b> guarde moedas e receba com juros no fim do prazo (até +50%). Sacar antes tem taxa.','Às vezes, raramente, aparece a rodada <b>“Estou com sorte”</b>, que pode dobrar os juros.']},
  {t:'Agiota',art:ICO('<path d="M12 3a5 5 0 0 0-5 5v2h10V8a5 5 0 0 0-5-5z"/><path d="M5 10h14l-1 4H6zM8 14l-1 7M16 14l1 7"/>'),li:['Dinheiro rápido: pegue 25 e devolva 40 em 6 jogadas.','Sem dinheiro quando ele vier cobrar? Ele leva a sua <b>melhor moeda</b>.','Às vezes ele aparece com <b>propostas especiais</b>. Leia as letras miúdas!']},
