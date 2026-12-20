@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .blow.hot small{color:var(--gold)}
 .blow:disabled{opacity:.6}
 .blow.hot:disabled{opacity:1}
-.wallet{min-width:0;overflow:hidden}.wallet>div{min-width:0}.wallet small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet{min-width:0;overflow:hidden}.wallet>div{flex:1;min-width:0}.wallet small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:400px){.top{gap:5px}.ib{width:38px}.wallet{gap:7px;padding:8px 9px}.wallet .ic{width:28px;height:28px}.wallet b{font-size:21px}.wallet small{font-size:11.5px}}
 .blow:active:not(:disabled){transform:translateY(2px)}
 .cw.puff{animation:puff .55s ease}
@@ -200,7 +200,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .clover b{font-size:30px;font-weight:900;color:#5ee08a;display:block;line-height:1}
 .clover small{color:var(--mut);font-size:13px;display:block}
 .wallet .lk{display:inline-flex;align-items:center;gap:3px;color:#5ee08a;font-weight:900}
-.wallet{position:relative}.wallet .lkb{font-size:11px;line-height:1.1;background:rgba(0,0,0,.6);border:1px solid rgba(94,224,138,.5);border-radius:99px;padding:2px 5px 2px 3px;gap:1px}
+.wallet{position:relative}.wallet .lkb.wclv svg{width:20px;height:20px;margin:-3px 2px -3px -2px}#luckTxt{cursor:pointer}.wallet .lkb{font-size:11px;line-height:1.1;background:rgba(0,0,0,.6);border:1px solid rgba(94,224,138,.5);border-radius:99px;padding:2px 5px 2px 3px;gap:1px}
 .wallet .lk svg{width:13px;height:13px}
 .ib .badge{position:absolute;top:-5px;right:-5px;background:var(--a2);color:var(--aink);font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px}
 .ib{position:relative}
@@ -214,6 +214,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rates button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.06)}
 .goal{background:var(--card);border:1px solid rgba(242,193,78,.45);border-radius:14px;padding:10px 12px;margin:0 0 10px}
 .goal b{color:var(--gold)}.goal p{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
+.ach.sec{opacity:.75}.ach.sec .ai{font-weight:900;font-size:18px;display:grid;place-items:center}
 .gbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),#fff2b0);border-radius:99px}
 .ib.zer{border-color:rgba(242,193,78,.8);box-shadow:0 0 12px rgba(242,193,78,.4)}.ib.zer svg{color:var(--gold)}
 .fimst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.fimst div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fimst small{display:block;font-size:11.5px;color:var(--mut);font-weight:700}.fimst b{font-size:18px;color:var(--gold)}
@@ -543,10 +544,10 @@ const ACHS=[
  {id:'monge',cat:2,n:'Paciência de Monge',d:'Complete um depósito Longo',goal:1,val:()=>MT.c.depLongo||0},
  {id:'sortudo',cat:2,n:'Sortudo do Banco',d:'Vença a rodada “Estou com sorte”',goal:1,val:()=>MT.c.luckWin||0},
  {id:'esperto',cat:2,n:'Esperto',d:'Recuse 3 propostas do Agiota',goal:3,val:()=>MT.c.agRefuse||0},
- {id:'miuda',cat:2,n:'Caí na Letra Miúda',d:'Seja pego por uma letra miúda do Agiota',goal:1,val:()=>MT.c.fineHit||0},
- {id:'levou',cat:2,n:'Levaram Minha Moeda',d:'Tenha uma moeda confiscada pelo Agiota',goal:1,val:()=>MT.c.confisc||0},
+ {id:'miuda',secret:1,cat:2,n:'Caí na Letra Miúda',d:'Seja pego por uma letra miúda do Agiota',goal:1,val:()=>MT.c.fineHit||0},
+ {id:'levou',secret:1,cat:2,n:'Levaram Minha Moeda',d:'Tenha uma moeda confiscada pelo Agiota',goal:1,val:()=>MT.c.confisc||0},
  {id:'banqueiro',cat:3,n:'Banqueiro da Turma',d:'Receba 10 empréstimos pagos por amigos',goal:10,val:()=>MT.c.frPaid||0},
- {id:'mole',cat:3,n:'Coração Mole',d:'Leve 5 calotes',goal:5,val:()=>MT.c.calotes||0},
+ {id:'mole',secret:1,cat:3,n:'Coração Mole',d:'Leve 5 calotes',goal:5,val:()=>MT.c.calotes||0},
  {id:'bairro',cat:3,n:'Agiota do Bairro',d:'Empreste a 100% e receba de volta',goal:1,val:()=>MT.c.p100||0},
  {id:'dupla',cat:3,n:'Dupla Imbatível',d:'O ajudante ganhar 20 ou mais num contrato',goal:1,val:()=>MT.c.helperBig||0},
  {id:'maratona',cat:4,n:'Maratonista',d:'Faça 500 jogadas',goal:500,val:()=>MT.c.throws||0}];
@@ -679,7 +680,7 @@ const PQ=[];let pOn=false;
 function grant(id){if(MT.ach[id])return;MT.ach[id]=Date.now();const a=ACHS.find(x=>x.id===id);PQ.push(a);if(!pOn)nextPop();save();
  if(['lprata','louro','lplat'].every(x=>MT.ach[x]))grant('trevo');goalCheck()}
 function nextPop(){const a=PQ.shift();if(!a){pOn=false;return}pOn=true;const el=$('#achpop');
- el.innerHTML=`<span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${a.col}" stroke="rgba(0,0,0,.3)"/></svg>`:TROPHY}</span><span><small>Conquista desbloqueada!</small><b>${esc(a.n)}</b><em>${a.leaf?`+${a.leaf}% de sorte · trevo com ${luckPct()}%`:esc(a.d)}</em></span>`;
+ el.innerHTML=`<span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${a.col}" stroke="rgba(0,0,0,.3)"/></svg>`:TROPHY}</span><span><small>${a.secret?'Conquista secreta revelada!':'Conquista desbloqueada!'}</small><b>${esc(a.n)}</b><em>${a.leaf?`+${a.leaf}% de sorte · trevo com ${luckPct()}%`:esc(a.d)}</em></span>`;
  [784,988,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.08));buzz([30,40,30,40,90]);
  requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{el.classList.remove('on');setTimeout(nextPop,500)},3200);render()}
 function achN(){return ACHS.filter(a=>MT.ach[a.id]).length}
@@ -697,7 +698,7 @@ function fim(){const d=MT.done;if(!d)return;close();FX.burst(['#f2c14e','#ffe08a
 function checkAch(){for(const a of ACHS)if(a.goal&&a.val()>=a.goal)grant(a.id)}
 function conquistas(){const n=ACHS.filter(a=>MT.ach[a.id]).length;
  const zr=MT.done;open('Conquistas',`<div class="goal"><p>${zr?'<b>Jogo zerado!</b> Você completou o objetivo.':`<b>Objetivo:</b> desbloquear as ${ACHS.length} conquistas para zerar o jogo.`}</p><div class="gbar"><i style="width:${Math.round(n/ACHS.length*100)}%"></i></div>${MT.rec?`<p style="margin:6px 0 0;font-size:12.5px;color:var(--mut)">Recorde: ${fmtT(MT.rec.tp)} · ${MT.rec.j.toLocaleString('pt-BR')} jogadas</p>`:''}${zr?'<button class="btn s" id="seeFim" style="margin-top:8px">Ver tela final</button>':''}</div><div class="clover">${cloverSvg()}<div><small>Trevo da Sorte</small><b>${luckPct()}%</b><small>Chance de a moeda quicar de novo e virar para o seu lado quando você ia errar. Cada moeda nova dá uma folha; com as 3, ganha a 4ª.</small></div></div><p style="color:var(--mut);font-size:13px;margin:0 0 8px">${n} de ${ACHS.length} conquistas</p>`+
- [1,2,3,4].map(ci=>`<h3 style="font-size:14px;color:var(--gold);margin:12px 0 6px">${CATS[ci]} · ${ACHS.filter(a=>a.cat===ci&&MT.ach[a.id]).length}/${ACHS.filter(a=>a.cat===ci).length}</h3>`+ACHS.filter(a=>a.cat===ci).map(a=>{const on=MT.ach[a.id],v=a.goal?Math.min(a.goal,a.val()):0;return `<div class="ach ${on?'on':''}"><span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${on?a.col:'none'}" stroke="currentColor" stroke-width="2"/></svg>`:TROPHY}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}${on?' · '+new Date(on).toLocaleDateString('pt-BR'):''}</small>${a.goal&&!on?`<div class="pb"><i style="width:${v/a.goal*100}%"></i></div><small>${v}/${a.goal}</small>`:''}</div>${a.leaf?`<span class="rw">+${a.leaf}%</span>`:''}</div>`}).join('')).join(''),b=>{const f=b.querySelector('#seeFim');if(f)f.onclick=fim},conquistas)}
+ [1,2,3,4].map(ci=>`<h3 style="font-size:14px;color:var(--gold);margin:12px 0 6px">${CATS[ci]} · ${ACHS.filter(a=>a.cat===ci&&MT.ach[a.id]).length}/${ACHS.filter(a=>a.cat===ci).length}</h3>`+ACHS.filter(a=>a.cat===ci).map(a=>{const on=MT.ach[a.id],v=a.goal?Math.min(a.goal,a.val()):0;if(a.secret&&!on)return `<div class="ach sec"><span class="ai">?</span><div><b>Conquista secreta</b><small>Continue jogando para descobrir</small></div></div>`;return `<div class="ach ${on?'on':''}"><span class="ai">${a.leaf?`<svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="${on?a.col:'none'}" stroke="currentColor" stroke-width="2"/></svg>`:TROPHY}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}${on?' · '+new Date(on).toLocaleDateString('pt-BR'):''}</small>${a.goal&&!on?`<div class="pb"><i style="width:${v/a.goal*100}%"></i></div><small>${v}/${a.goal}</small>`:''}</div>${a.leaf?`<span class="rw">+${a.leaf}%</span>`:''}</div>`}).join('')).join(''),b=>{const f=b.querySelector('#seeFim');if(f)f.onclick=fim},conquistas)}
 
 /* ============ CORES DO JOGO ============ */
 function aplicarTema(id){const t=TEMAS.find(x=>x.id===id)||TEMAS[0];if(t.id==='verde')document.documentElement.removeAttribute('data-tema');else document.documentElement.setAttribute('data-tema',t.id);document.querySelector('meta[name=theme-color]').setAttribute('content',t.meta)}
@@ -722,7 +723,7 @@ setInterval(helperTick,HELP.ms);
 /* ============ TELA ============ */
 function render(){
  if(S.s>(MT.c.bestSaldo||0)){MT.c.bestSaldo=S.s;if(S.s>=500)setTimeout(checkAch,50)}
- $('#saldo').textContent=S.s.toLocaleString('pt-BR');const lp=myLuck(),lent=S.help&&S.help.trevo;$('#lblM').hidden=!!(lent||lp);$('#luckTxt').innerHTML=lent?`<span class="lk lkb" style="color:var(--mut)">sem trevo</span>`:lp?`<span class="lk lkb"><svg viewBox="-16 -30 32 32"><path d="${LEAFP}" fill="#5ee08a"/></svg>${lp}%</span>`:'';$('#achBadge').textContent=MT.done?'Zerado':ACHS.filter(a=>MT.ach[a.id]).length+'/'+ACHS.length;$('#bAch').classList.toggle('zer',!!MT.done);
+ {const t=S.s.toLocaleString('pt-BR'),el=$('#saldo');el.textContent=t;el.style.fontSize=t.length>7?'16px':t.length>6?'18px':t.length>5?'20px':''}const lp=myLuck(),lent=S.help&&S.help.trevo;{const k=['lprata','louro','lplat','trevo'].map(x=>MT.ach[x]?1:0).join('')+'|'+lp+'|'+lent;const e=$('#luckTxt');if(e.dataset.k!==k){e.dataset.k=k;$('#lblM').hidden=true;e.innerHTML=`<span class="lk lkb wclv" style="${lent?'color:var(--mut)':''}">${cloverSvg()}${lent?'0%':lp+'%'}</span>`}}$('#achBadge').textContent=MT.done?'Zerado':ACHS.filter(a=>MT.ach[a.id]).length+'/'+ACHS.length;$('#bAch').classList.toggle('zer',!!MT.done);
  const c=COINS[S.coin],d=[];
  if(S.bank)d.push(S.j>S.bank.due?`<span class="debt b">Banco: deve ${S.bank.owe} · atrasado</span>`:`<span class="debt ${S.bank.due-S.j<=2?'w':''}">Banco: deve ${S.bank.owe} · ${S.bank.due-S.j+1} jogadas</span>`);
  if(S.ag)d.push(`<span class="debt ${S.ag.secret==null&&S.ag.due-S.j<=1?'b':'w'}">Agiota: deve ${S.ag.owe} · ${S.ag.secret!=null?'prazo ?':(S.ag.due-S.j+1)+' jogadas'}</span>`);
@@ -893,6 +894,7 @@ $('#helper').onclick=()=>{SND.click();amigos()};
 $('#bTema').onclick=()=>{SND.click();temas()};
 $('#bAch').onclick=()=>{SND.click();conquistas()};
 $('#bHelp').onclick=()=>{SND.click();ajuda()};
+$('#luckTxt').onclick=()=>{SND.click();conquistas()};
 $('#bReset').onclick=()=>{SND.click();resetar()};
 $('#blow').onclick=assoprar;
 $('#bSnd').onclick=()=>{S.mute=!S.mute;render();SND.click()};
